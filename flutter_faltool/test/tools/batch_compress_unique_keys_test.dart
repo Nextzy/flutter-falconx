@@ -88,4 +88,28 @@ void main() {
       expect(value, isNotNull);
     }
   });
+
+  test('every compressed output gets its own path', () async {
+    final files = [
+      XFile.fromData(Uint8List.fromList([1]), path: 'same.jpg'),
+      XFile.fromData(Uint8List.fromList([2]), path: 'same.jpg'),
+      XFile.fromData(Uint8List.fromList([3]), path: 'same.jpg'),
+    ];
+
+    final results = await ImageCompressTool.batchCompressFiles(files: files);
+
+    final paths = results.values.map((file) => file!.path).toSet();
+    expect(paths, hasLength(3));
+  });
+
+  test('the same source twice gives two output paths', () async {
+    final results = await Future.wait([
+      for (var i = 0; i < 2; i++)
+        ImageCompressTool.compressFile(
+          file: XFile.fromData(Uint8List.fromList([1]), path: 'same.jpg'),
+        ),
+    ]);
+
+    expect(results.map((file) => file!.path).toSet(), hasLength(2));
+  });
 }

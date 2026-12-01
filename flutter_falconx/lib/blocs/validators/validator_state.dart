@@ -7,10 +7,25 @@ class ValidateState<DATA> {
   final Failure? failure;
   final bool canBuild;
 
-  ValidateState<DATA> copyWith({DATA? data, Failure? failure, bool? build}) {
+  /// Returns a copy with the given fields replaced.
+  ///
+  /// A non-null [data] or [failure] replaces the current value, `null` keeps
+  /// it, and [clearData] or [clearFailure] sets it to `null`.
+  ValidateState<DATA> copyWith({
+    DATA? data,
+    Failure? failure,
+    bool? build,
+    bool clearData = false,
+    bool clearFailure = false,
+  }) {
+    assert(!(data != null && clearData), 'Pass data or clearData, not both.');
+    assert(
+      !(failure != null && clearFailure),
+      'Pass failure or clearFailure, not both.',
+    );
     return ValidateState(
-      data: data ?? this.data,
-      failure: failure ?? this.failure,
+      data: clearData ? null : data ?? this.data,
+      failure: clearFailure ? null : failure ?? this.failure,
       canBuild: build ?? canBuild,
     );
   }

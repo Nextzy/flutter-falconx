@@ -22,12 +22,12 @@ FullWidgetState get state;
 UserFeedback get feedback;
 bool get isInitial / isLoading / isSuccess / isFail / isWarning / isCancel / isDisabled / isSelected / ... // and isNot* counterparts
 
-WidgetDataState<T> toState(FullWidgetState newState, {T? data, String? id, UserFeedback? feedback, bool? build});
-WidgetDataState<T> toLoading({T? data, String? id, UserFeedback? feedback, bool? build});
-WidgetDataState<T> toSuccess({T? data, String? id, UserFeedback? feedback, bool? build});
+WidgetDataState<T> toState(FullWidgetState newState, {T? data, String? id, bool clearData = false, bool clearId = false, UserFeedback? feedback, bool? build});
+WidgetDataState<T> toLoading({T? data, String? id, bool clearData = false, bool clearId = false, UserFeedback? feedback, bool? build});
+WidgetDataState<T> toSuccess({T? data, String? id, bool clearData = false, bool clearId = false, UserFeedback? feedback, bool? build});
 // ...toFail, toWarning, toCancel, toInitial, toNormal, toEmpty, toDisabled, toSelected, etc. — one per FullWidgetState value
 
-WidgetDataState<T> copyWith({FullWidgetState? state, String? id, UserFeedback? feedback, T? data, bool? build}); // never copies event
+WidgetDataState<T> copyWith({FullWidgetState? state, String? id, bool clearId = false, UserFeedback? feedback, T? data, bool clearData = false, bool? build}); // never copies event
 WidgetDataState<R> mapData<R>(R Function(T data) mapper);
 WidgetDataState<T> mapState(FullWidgetState Function(FullWidgetState) mapper);
 WidgetDataState<T> addEvent(Object eventName, [Object? eventData]); // one-shot BLoC → widget event, not copied by copyWith
@@ -49,7 +49,11 @@ if (state.isFail) showSnackBar(state.feedback.message); // showSnackBar: your ap
 ## Extensions
 
 - `FullWidgetStateExtension.toFullWidgetState` (on Flutter's `WidgetState`) is the inverse of `FullWidgetState.toWidgetState`; `WidgetState.error` maps to `FullWidgetState.fail`.
-- `FalModelStreamResourceExtension.listen` (on `Stream<WidgetDataState>`) takes `onData` and an optional `onError`, and reports a `fail` state through `onError` as well as `onData`.
+- `FalModelStreamResourceExtension.listenState` (on `Stream<WidgetDataState>`) takes `onData` and an optional `onError`, and reports a `fail` state through `onError` (the state's `feedback` as the error) as well as `onData`. It is not `Stream.listen`.
+
+## Clearing `data` and `id`
+
+`data` and `id` on `toState`, every `toX`, and `copyWith` are typed (`T? data`, `String? id`), so a literal infers its type and a wrong type fails at compile time (`toSuccess(data: [])` on `WidgetDataState<List<int>>` yields an empty list). A non-null value replaces the current one; `null` or an omitted argument keeps it. `clearData: true` sets the data to `null` and `clearId: true` sets the id to `null`, so `toEmpty(clearData: true)` clears a nullable `T` and `copyWith(clearId: true)` clears `id`. Clearing the data of a non-nullable `T`, or passing a value together with its clear flag, fails an `assert`.
 
 ## Gotchas
 

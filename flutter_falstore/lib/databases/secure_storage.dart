@@ -130,11 +130,11 @@ class SecureStorage {
   /// Loads a string value from secure storage with a default fallback.
   ///
   /// [key] - The unique identifier for the stored value
-  /// [defaultData] - The value to return if the key doesn't exist
+  /// [defaultData] - The value to return if the key is missing or the read
+  /// fails
   ///
-  /// Returns the stored value or [defaultData] if not found.
-  /// Never returns null.
-  /// Throws [StorageException] if the operation fails.
+  /// Returns the stored value or [defaultData] on a missing key or any
+  /// failure. Never returns null and never throws.
   ///
   /// Example:
   /// ```dart
@@ -254,7 +254,8 @@ class SecureStorage {
 
   /// Loads all stored key-value pairs.
   ///
-  /// Returns a map of all stored data. Keys that fail to load are omitted.
+  /// Returns a map of all stored data.
+  /// Throws [StorageException] if the read fails.
   /// Consider the security implications of loading all data at once.
   ///
   /// Example:
@@ -341,12 +342,16 @@ class SecureStorage {
     }
   }
 
-  /// Performs multiple save operations atomically.
+  /// Saves multiple values, restoring prior state when one write fails.
   ///
   /// [data] - Map of key-value pairs to save
   ///
-  /// All operations must succeed or none will be applied.
-  /// Throws [StorageException] if any operation fails.
+  /// On failure, each overwritten key gets its prior value back, each key that
+  /// was absent is deleted, and the original [StorageException] is rethrown.
+  /// If a restore step also fails, throws a [StorageException] whose
+  /// [StorageException.rollbackErrors] lists the failed restores.
+  /// Reads every key first; an unreadable entry counts as absent, so the batch
+  /// overwrites it and a rollback deletes it.
   ///
   /// Example:
   /// ```dart
@@ -357,24 +362,54 @@ class SecureStorage {
   /// });
   /// ```
   Future<void> saveMultiple(Map<String, String> data) async {
-    final savedKeys = <String>[];
+    final priorValues = <String, String?>{
+      for (final key in data.keys) key: await _loadOrAbsent(key),
+    };
+    final attemptedKeys = <String>[];
     try {
       for (final entry in data.entries) {
+        attemptedKeys.add(entry.key);
         await save(entry.key, data: entry.value);
-        savedKeys.add(entry.key);
       }
       printSuccess('Saved ${data.length} items to SecureStorage');
-    } on Object {
-      // Rollback on failure
-      for (final key in savedKeys) {
-        try {
-          await delete(key: key);
-        } on Object {
-          // Ignore rollback errors
-        }
-      }
-      rethrow;
+    } on Object catch (error) {
+      final rollbackErrors = await _restore(priorValues, attemptedKeys);
+      if (rollbackErrors.isEmpty) rethrow;
+      throw StorageException(
+        'saveMultiple rolled back partially',
+        originalError: error,
+        rollbackErrors: rollbackErrors,
+      );
     }
+  }
+
+  /// Reads [key], treating an unreadable entry as absent.
+  Future<String?> _loadOrAbsent(String key) async {
+    try {
+      return await load(key);
+    } on StorageException {
+      return null;
+    }
+  }
+
+  Future<List<Object>> _restore(
+    Map<String, String?> priorValues,
+    List<String> attemptedKeys,
+  ) async {
+    final errors = <Object>[];
+    for (final key in attemptedKeys) {
+      final prior = priorValues[key];
+      try {
+        if (prior == null) {
+          await delete(key: key);
+        } else {
+          await save(key, data: prior);
+        }
+      } on Object catch (error) {
+        errors.add(error);
+      }
+    }
+    return errors;
   }
 
   /// Loads multiple values from secure storage.
@@ -445,7 +480,12 @@ class SecureStorage {
 /// Exception thrown when secure storage operations fail.
 class StorageException implements Exception {
   /// Creates a new storage exception.
-  const new(this.message, {this.key, this.originalError});
+  const new(
+    this.message, {
+    this.key,
+    this.originalError,
+    this.rollbackErrors = const [],
+  });
 
   /// A description of the error.
   final String message;
@@ -456,6 +496,11 @@ class StorageException implements Exception {
   /// The original error that caused this exception.
   final Object? originalError;
 
+  /// Errors from restoring prior values after a failed batch write.
+  ///
+  /// Empty unless a rollback step itself failed.
+  final List<Object> rollbackErrors;
+
   @override
   String toString() {
     final buffer = StringBuffer('StorageException: $message');
@@ -464,6 +509,9 @@ class StorageException implements Exception {
     }
     if (originalError != null) {
       buffer.write('\nOriginal error: $originalError');
+    }
+    for (final error in rollbackErrors) {
+      buffer.write('\nRollback error: $error');
     }
     return buffer.toString();
   }

@@ -53,6 +53,29 @@ void main() {
     expect(decoded.height, 50);
   });
 
+  for (final c in [
+    (inW: 1000, inH: 3001, min: 500, outW: 500, outH: 1500),
+    (inW: 22, inH: 40, min: 15, outW: 15, outH: 27),
+  ]) {
+    test(
+      'sizes ${c.inW}x${c.inH} to ${c.outW}x${c.outH} with exact integer math',
+      () async {
+        final out = await engine.compress(
+          bytes: _redPng(width: c.inW, height: c.inH),
+          config: ImageCompressConfig(
+            minWidth: c.min,
+            minHeight: c.min,
+            quality: 80,
+          ),
+          format: CompressFormat.png,
+        );
+        final decoded = img.decodePng(out)!;
+        expect(decoded.width, c.outW);
+        expect(decoded.height, c.outH);
+      },
+    );
+  }
+
   test('does not upscale and does not resize with min 0x0', () async {
     final out = await engine.compress(
       bytes: _redPng(width: 30, height: 30),

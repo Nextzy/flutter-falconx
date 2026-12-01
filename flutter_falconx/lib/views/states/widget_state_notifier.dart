@@ -98,7 +98,7 @@ class FullWidgetStatesNotifier extends ValueNotifier<FullWidgetStates> {
   set disabled(bool disabled) {
     if (!_isDisposed) {
       if (disabled) {
-        value = const FullWidgetStates({FullWidgetState.disabled});
+        addState(FullWidgetState.disabled);
       } else {
         removeState(FullWidgetState.disabled);
       }

@@ -140,6 +140,83 @@ class _FailOnSecondWriteMockStorage extends MockFlutterSecureStorage {
   }
 }
 
+/// Mock that fails writes or deletes of chosen keys.
+class _FailOnKeysMockStorage extends MockFlutterSecureStorage {
+  new({
+    this.failWriteKeys = const {},
+    this.failDeleteKeys = const {},
+    this.failReadKeys = const {},
+    this.commitThenFailWriteKeys = const {},
+    Map<String, String> initial = const {},
+  }) {
+    _storage.addAll(initial);
+  }
+
+  final Set<String> failWriteKeys;
+  final Set<String> failDeleteKeys;
+  final Set<String> failReadKeys;
+
+  /// Keys whose write stores the value and then throws.
+  final Set<String> commitThenFailWriteKeys;
+
+  /// Keys whose second and later writes fail (the first write succeeds).
+  final Set<String> failWriteKeysAfterFirst = {};
+  final Set<String> _writtenOnce = {};
+
+  @override
+  Future<void> write({
+    required String key,
+    required String? value,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (failWriteKeys.contains(key) ||
+        (failWriteKeysAfterFirst.contains(key) && !_writtenOnce.add(key))) {
+      throw Exception('Write failed for $key');
+    }
+    await super.write(key: key, value: value);
+    if (commitThenFailWriteKeys.contains(key)) {
+      throw Exception('Write committed then failed for $key');
+    }
+  }
+
+  @override
+  Future<String?> read({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (failReadKeys.contains(key)) {
+      throw Exception('Read failed for $key');
+    }
+    return super.read(key: key);
+  }
+
+  @override
+  Future<void> delete({
+    required String key,
+    AppleOptions? iOptions,
+    AndroidOptions? aOptions,
+    LinuxOptions? lOptions,
+    WebOptions? webOptions,
+    AppleOptions? mOptions,
+    WindowsOptions? wOptions,
+  }) async {
+    if (failDeleteKeys.contains(key)) {
+      throw Exception('Delete failed for $key');
+    }
+    await super.delete(key: key);
+  }
+}
+
 void main() {
   group('SecureStorage', () {
     late MockFlutterSecureStorage mockStorage;
@@ -334,6 +411,132 @@ void main() {
         // Verify first key was rolled back
         final value1 = await customStorage.load('key1');
         expect(value1, isNull);
+      });
+
+      test('should restore the key whose write committed then threw', () async {
+        final mock = _FailOnKeysMockStorage(
+          commitThenFailWriteKeys: {'k'},
+          initial: {'k': 'old'},
+        );
+        final storage = SecureStorage.testing(storage: mock);
+
+        await expectLater(
+          storage.saveMultiple({'k': 'new', 'other': 'v'}),
+          throwsA(isA<StorageException>()),
+        );
+
+        expect(await storage.load('k'), equals('old'));
+        expect(await storage.load('other'), isNull);
+      });
+
+      test('should restore prior values when a later write fails', () async {
+        final mock = _FailOnKeysMockStorage(
+          failWriteKeys: {'refresh_token'},
+          initial: {'auth_token': 'old'},
+        );
+        final storage = SecureStorage.testing(storage: mock);
+
+        await expectLater(
+          storage.saveMultiple({'auth_token': 'new', 'refresh_token': 'r'}),
+          throwsA(
+            isA<StorageException>().having(
+              (e) => e.rollbackErrors,
+              'rollbackErrors',
+              isEmpty,
+            ),
+          ),
+        );
+
+        expect(await storage.load('auth_token'), equals('old'));
+        expect(await storage.load('refresh_token'), isNull);
+      });
+
+      test('first write fails leaves storage untouched', () async {
+        final mock = _FailOnKeysMockStorage(
+          failWriteKeys: {'auth_token'},
+          initial: {'auth_token': 'old', 'other': 'kept'},
+        );
+        final storage = SecureStorage.testing(storage: mock);
+
+        await expectLater(
+          storage.saveMultiple({'auth_token': 'new', 'user_id': '1'}),
+          throwsA(isA<StorageException>()),
+        );
+
+        expect(await storage.loadAll(), {'auth_token': 'old', 'other': 'kept'});
+      });
+
+      test('should surface rollbackErrors when a restore fails', () async {
+        final mock = _FailOnKeysMockStorage(
+          failWriteKeys: {'refresh_token'},
+          failDeleteKeys: {'auth_token'},
+        );
+        final storage = SecureStorage.testing(storage: mock);
+
+        await expectLater(
+          storage.saveMultiple({'auth_token': 'new', 'refresh_token': 'r'}),
+          throwsA(
+            isA<StorageException>()
+                .having((e) => e.message, 'message', contains('partially'))
+                .having((e) => e.originalError, 'originalError', isNotNull)
+                .having(
+                  (e) => e.rollbackErrors,
+                  'rollbackErrors',
+                  hasLength(1),
+                ),
+          ),
+        );
+      });
+
+      test('should report rollbackErrors when a restore write fails', () async {
+        final mock = _FailOnKeysMockStorage(
+          failWriteKeys: {'refresh_token'},
+          initial: {'auth_token': 'old'},
+        );
+        final storage = SecureStorage.testing(storage: mock);
+        // The batch write of auth_token succeeds; the restore write must fail.
+        mock.failWriteKeysAfterFirst.add('auth_token');
+
+        await expectLater(
+          storage.saveMultiple({'auth_token': 'new', 'refresh_token': 'r'}),
+          throwsA(
+            isA<StorageException>()
+                .having((e) => e.message, 'message', contains('partially'))
+                .having(
+                  (e) => e.rollbackErrors,
+                  'rollbackErrors',
+                  hasLength(1),
+                ),
+          ),
+        );
+      });
+
+      test('overwrites an unreadable existing entry', () async {
+        final mock = _FailOnKeysMockStorage(
+          failReadKeys: {'auth_token'},
+          initial: {'auth_token': 'corrupt'},
+        );
+        final storage = SecureStorage.testing(storage: mock);
+
+        await storage.saveMultiple({'auth_token': 'new', 'user_id': '1'});
+
+        expect(mock._storage, {'auth_token': 'new', 'user_id': '1'});
+      });
+
+      test('rollback deletes an unreadable entry it overwrote', () async {
+        final mock = _FailOnKeysMockStorage(
+          failReadKeys: {'auth_token'},
+          failWriteKeys: {'refresh_token'},
+          initial: {'auth_token': 'corrupt'},
+        );
+        final storage = SecureStorage.testing(storage: mock);
+
+        await expectLater(
+          storage.saveMultiple({'auth_token': 'new', 'refresh_token': 'r'}),
+          throwsA(isA<StorageException>()),
+        );
+
+        expect(mock._storage, isEmpty);
       });
 
       test('should load multiple values', () async {

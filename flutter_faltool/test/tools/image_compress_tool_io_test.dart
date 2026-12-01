@@ -112,6 +112,18 @@ void main() {
       },
     );
 
+    test('a name-only path that is not on disk compresses its bytes', () async {
+      final bytes = _png();
+
+      final out = await ImageCompressTool.compressFile(
+        file: XFile.fromData(bytes, path: 'photo.jpg'),
+      );
+
+      expect(fake.withFileCalls, isEmpty);
+      expect(fake.withListCalls, hasLength(1));
+      expect(await out!.readAsBytes(), [7, 7, 7]);
+    });
+
     test('batchCompressFiles forwards numberOfRetries to every file', () async {
       final results = await ImageCompressTool.batchCompressFiles(
         files: [XFile(source.path)],

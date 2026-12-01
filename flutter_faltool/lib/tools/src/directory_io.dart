@@ -6,3 +6,5 @@ Future<void> ensureDirectoryExists(String directoryPath) async {
     await dir.create(recursive: true);
   }
 }
+
+bool fileExists(String path) => path.isNotEmpty && File(path).existsSync();

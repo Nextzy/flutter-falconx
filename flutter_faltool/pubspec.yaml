@@ -14,7 +14,7 @@ dependencies:
   dart_faltool:
     git:
       url: https://github.com/Nextzy/dart-falconx
-      ref: 2.5.1
+      ref: 3.0.0
       path: dart_faltool
   device_info_plus: ^13.3.0
   flutter:
@@ -34,6 +34,7 @@ dependencies:
   web: ^1.1.2
 
 dev_dependencies:
+  device_info_plus_platform_interface: ^8.1.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter

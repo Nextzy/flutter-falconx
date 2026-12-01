@@ -4,17 +4,17 @@
 
 ## `PlatformChecker`
 
-All-static; grouped `bool` getters plus `platform` (a `DevicePlatform` enum: `android`, `ios`, `windows`, `macOs`, `linux`, `web`).
+All-static; grouped `bool` getters plus `platform` (a `DevicePlatform` enum: `android`, `ios`, `windows`, `macOs`, `linux`, `fuchsia`, `web`).
 
-`platform` and the per-OS getters read `defaultTargetPlatform`, which in a browser is the browser's OS. On web `platform` therefore returns `android`, `ios`, `windows`, `macOs`, or `linux`, never `DevicePlatform.web` (it returns `web` only for Fuchsia). Test `isWeb` first.
+`platform` and the per-OS getters read `defaultTargetPlatform`, which in a browser is the browser's OS. On web `platform` therefore returns `android`, `ios`, `windows`, `macOs`, or `linux`, never `DevicePlatform.web`. Test `isWeb` first.
 
 | Group | Getters |
 |---|---|
 | Category | `isMobile`/`isNotMobile`, `isMobileNative`, `isMobileOnWeb`, `isDesktop`/`isNotDesktop`, `isDesktopNative`, `isDesktopOnWeb`, `isNativeApplicaation` *(sic)*/`isNotNativeApplicaation` |
 | Runtime | `isWeb`/`isNotWeb` (`kIsWeb`) |
-| Per-OS | `isAndroid`, `isIos`, `isLinux`, `isWindows`, `isMacOs`, `isFuchsia` — each with `isNot*`, `is*Native` (OS match and not web), and `is*OnWeb` (browser user-agent match while `isWeb`) |
-| Browser (web only) | `isChromeWeb`, `isChromiumWeb`, `isFirefoxWeb`, `isInternetExplorerWeb`, `isBraveWeb`, `isInAppBrowser` (Instagram/Facebook/KakaoTalk/WhatsApp/Line in-app browsers) |
-| Async | `Future<bool> get isChromeOS` (Android + a `dev.flutter` package name + major version ≥ 50) |
+| Per-OS | `isAndroid`, `isIos`, `isLinux`, `isWindows`, `isMacOs`, `isFuchsia` — each with `isNot*`, `is*Native` (OS match and not web), and `is*OnWeb` (browser user-agent match while `isWeb`; `isLinuxOnWeb` is false for an Android user agent) |
+| Browser (web only) | `isChromeWeb` (Chrome itself: not Chromium, Edge `Edg/`, Opera `OPR/`, Samsung Internet), `isChromiumWeb` (any Chromium-engine browser, Chrome and Edge included), `isFirefoxWeb`, `isInternetExplorerWeb`, `isBraveWeb` (true when `navigator.brave` exists; a Brave user agent looks like Chrome), `isInAppBrowser` (Instagram/Facebook/KakaoTalk/WhatsApp/Line in-app browsers, matched case-insensitively) |
+| Async | `Future<bool> get isChromeOS` (native Android whose `device_info_plus` `systemFeatures` contain `org.chromium.arc`; false elsewhere) |
 
 ```dart
 if (PlatformChecker.isIosNative) requestApplePush();
@@ -31,7 +31,7 @@ final label = PlatformChecker.isWeb
 
 ## `DeviceIdGenerator`
 
-A stable, cached device fingerprint, persisted through `shared_preferences`.
+A cached device fingerprint, persisted through `shared_preferences`. It hashes only hardware inputs that survive an OS update, a rename, and a time-zone change (never the OS version, build id, device name, or time zone), so the same install keeps the same id.
 
 ```dart
 class DeviceIdGenerator {
@@ -56,7 +56,9 @@ All-static; compiles on every platform via `XFile` (`cross_file`). Picks a backe
 | web | native | jpeg, png, webp | heic throws `UnimplementedError` (an `UnsupportedError`); `keepExif` and `autoCorrectionAngle` are ignored |
 | Windows, Linux | Dart (`package:image`, runs in `compute`) | jpeg, png, webp | heic throws `UnsupportedError`; HEIC input fails to decode (`ImageCompressException`) |
 
-On Android, iOS, and macOS, `compressFile`, `compressAndSaveFile`, and `batchCompressFiles` pass an `XFile` with a non-empty `path` to `NativeImageCompressEngine.compressPath`, which calls `FlutterImageCompress.compressWithFile` so the file is never read into Dart memory. On web, and for `XFile`s without a path or `compressBytes` on those three platforms, the native engine sends bytes through `compressWithList`.
+On Android, iOS, and macOS, `compressFile`, `compressAndSaveFile`, and `batchCompressFiles` pass an `XFile` whose `path` exists as a file to `NativeImageCompressEngine.compressPath`, which calls `FlutterImageCompress.compressWithFile` so the file is never read into Dart memory. On web, and for `XFile`s without a path, a name-only or non-file path (these lose the Android `OutOfMemoryError` retry), or `compressBytes` on those three platforms, the native engine sends bytes through `compressWithList`.
+
+Tests set `PlatformChecker.debugUserAgentOverride` (`@visibleForTesting`) to replace `userAgent` and make the browser getters treat the run as web.
 
 ```dart
 class NativeImageCompressEngine implements ImageCompressEngine {
@@ -165,6 +167,8 @@ class Log {
 }
 ```
 
+Each level prefixes the message with `tag`, else with the runtime type of `error`; with neither, the message is logged without a prefix.
+
 ```dart
 Log.i('User signed in', tag: 'Auth');
 try {
@@ -176,7 +180,7 @@ try {
 
 ## Print helpers
 
-Top-level functions, `kDebugMode`-gated, ANSI-colored, pretty-printed JSON when possible:
+Top-level functions, `kDebugMode`-gated, ANSI-colored. A `String`, `num`, `bool`, or `null` prints as is; a `Map` or `Iterable` prints as indented JSON, falling back to `toString()` when it cannot be encoded. `Log.title` and `Log.success` format the same way.
 
 ```dart
 void printInfo(Object? message);                       // white

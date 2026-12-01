@@ -10,7 +10,7 @@ Wraps `connectivity_plus`'s `Connectivity` as a `BlocBase<List<ConnectivityResul
 class InternetConnectionBloc extends BlocBase<List<ConnectivityResult>> {
   InternetConnectionBloc({required List<ConnectivityResult> initialResult, Connectivity? connectivity});
   List<ConnectivityResult> get result;
-  bool get isConnectedInternet;    // true if wifi, ethernet, mobile, or vpn is present
+  bool get isConnectedInternet;    // false for an empty list or only `none`; any other result is connected
   bool get isNotConnectedInternet;
 }
 ```

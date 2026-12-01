@@ -36,7 +36,8 @@ class EitherStreamFetcherList {
       if (existingFetcher is EitherStreamFetcher<T>) {
         return existingFetcher.stream;
       } else {
-        // Fallback: create new fetcher if types don't match
+        // Fallback: replace the mismatched fetcher, closing it first
+        unawaited(existingFetcher?.close());
         final fetcher = EitherStreamFetcher<T>();
         _fetcherMap[key] = fetcher;
         return fetcher.fetch(call);

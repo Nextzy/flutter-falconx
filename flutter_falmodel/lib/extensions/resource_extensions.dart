@@ -6,17 +6,17 @@ import 'package:flutter_falmodel/src/src.dart';
 
 extension FalModelStreamResourceExtension<T extends WidgetDataState<Object?>>
     on Stream<T> {
-  StreamSubscription<T> listen({
+  StreamSubscription<T> listenState({
     required void Function(T data) onData,
     VoidErrorCallback? onError,
   }) {
     StreamSubscription<T>? _subscription;
-    _subscription = this.listen(
+    _subscription = listen(
       (data) {
         final state = data.state;
         if (state == FullWidgetState.fail) {
           if (onError != null) {
-            onError(Exception(data.data), StackTrace.current);
+            onError(data.feedback, StackTrace.current);
           }
         }
         onData(data);
