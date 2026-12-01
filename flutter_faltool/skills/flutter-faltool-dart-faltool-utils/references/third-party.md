@@ -35,4 +35,4 @@ Retry choices: `RetryInterceptor` (from `dart_falconnect`) for Dio requests, `re
 
 ## Not re-exported
 
-Add these to your own pubspec when needed: `universal_io` (use instead of `dart:io`), `web`, `yaml`, `ansicolor`, and the dev tools `build_runner`, `freezed`, `json_serializable`.
+Add these to your own pubspec when needed: `universal_io` (use instead of `dart:io` in web-bound code), `web`, `yaml`, `ansicolor`, and the dev tools `build_runner`, `freezed`, `json_serializable`.

@@ -23,7 +23,7 @@ Answers "does dart_faltool already provide this?" here and routes "how do I call
 
 - Before adding a pub dependency or writing a helper, scan the map above and `references/third-party.md`.
 - When this package's barrel is imported, do not also import `rxdart` or any other library it re-exports; the symbols are already in scope.
-- Never `import 'dart:io'`; the package compiles to web. Use `package:universal_io/io.dart`, added to your own pubspec (it is not re-exported).
+- In code that must compile to web, never `import 'dart:io'`; use `package:universal_io/io.dart`, added to your own pubspec (it is not re-exported). Flutter apps: `PlatformChecker`, `XFile`.
 
 ## Gotchas
 

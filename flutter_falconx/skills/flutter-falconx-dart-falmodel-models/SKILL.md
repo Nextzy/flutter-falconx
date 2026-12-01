@@ -23,7 +23,7 @@ Answers "does dart_falmodel already provide this?" here and routes "how do I cal
 ## Do not reinvent
 
 - Before adding a pub dependency or writing a helper, scan the map above and `references/third-party.md`.
-- Never `import 'dart:io'`; the package compiles to web. Use `package:universal_io/io.dart`, added to your own pubspec (it is not re-exported).
+- In code that must compile to web, never `import 'dart:io'`; use `package:universal_io/io.dart`, added to your own pubspec (it is not re-exported). Flutter apps: `PlatformChecker`, `XFile`.
 
 ## Gotchas
 
