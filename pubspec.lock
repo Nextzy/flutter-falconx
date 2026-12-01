@@ -229,29 +229,29 @@ packages:
     dependency: transitive
     description:
       path: dart_falconnect
-      ref: "2.5.1"
-      resolved-ref: "7d2716920cd9653c2a2d3a08f0c28d15619e9120"
+      ref: "3.0.0"
+      resolved-ref: "7627885444012aa3457df442cc932bcd1f98c59c"
       url: "https://github.com/Nextzy/dart-falconx"
     source: git
-    version: "2.5.1"
+    version: "3.0.0"
   dart_falmodel:
     dependency: transitive
     description:
       path: dart_falmodel
-      ref: "2.5.1"
-      resolved-ref: "7d2716920cd9653c2a2d3a08f0c28d15619e9120"
+      ref: "3.0.0"
+      resolved-ref: "7627885444012aa3457df442cc932bcd1f98c59c"
       url: "https://github.com/Nextzy/dart-falconx"
     source: git
-    version: "2.5.1"
+    version: "3.0.0"
   dart_faltool:
     dependency: transitive
     description:
       path: dart_faltool
-      ref: "2.5.1"
-      resolved-ref: "7d2716920cd9653c2a2d3a08f0c28d15619e9120"
+      ref: "3.0.0"
+      resolved-ref: "7627885444012aa3457df442cc932bcd1f98c59c"
       url: "https://github.com/Nextzy/dart-falconx"
     source: git
-    version: "2.5.1"
+    version: "3.0.0"
   dartx:
     dependency: transitive
     description:

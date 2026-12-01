@@ -10,17 +10,11 @@ class InternetConnectionBloc extends BlocBase<List<ConnectivityResult>> {
   }
 
   final Connectivity _connectivity;
-  late final _stateController =
-      StreamController<List<ConnectivityResult>>.broadcast();
   StreamSubscription<List<ConnectivityResult>>? _subscription;
 
   List<ConnectivityResult> get result => state;
 
-  bool get isConnectedInternet =>
-      state.contains(ConnectivityResult.wifi) ||
-      state.contains(ConnectivityResult.ethernet) ||
-      state.contains(ConnectivityResult.mobile) ||
-      state.contains(ConnectivityResult.vpn);
+  bool get isConnectedInternet => state.isNotEmpty && state.hasConnectivity;
 
   bool get isNotConnectedInternet => !isConnectedInternet;
 
@@ -36,7 +30,7 @@ class InternetConnectionBloc extends BlocBase<List<ConnectivityResult>> {
 
   void onConnectivityChanged(List<ConnectivityResult> result) {
     printInfo('Connectivity: $result');
-    if (_stateController.isClosed) return;
+    if (isClosed) return;
     emit(result);
   }
 }

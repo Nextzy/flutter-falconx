@@ -2,7 +2,6 @@ import 'package:flutter_faltool/src/src.dart';
 
 class DeviceIdGenerator {
   static const String _deviceIdKey = 'device_id_key';
-  static final DeviceInfoPlugin _deviceInfo = DeviceInfoPlugin();
 
   /// Generates or retrieves a persistent device ID
   static Future<String> getDeviceId() async {
@@ -15,20 +14,23 @@ class DeviceIdGenerator {
     }
 
     // Generate new device ID if none exists
-    deviceId = await _generateDeviceId();
+    deviceId = await generateDeviceId();
     await prefs.setString(_deviceIdKey, deviceId);
     return deviceId;
   }
 
-  static Future<String> _generateDeviceId() async {
+  /// Hashes the stable hardware inputs of this platform into a device id.
+  @visibleForTesting
+  static Future<String> generateDeviceId() async {
     final deviceData = StringBuffer();
+    final deviceInfo = DeviceInfoPlugin();
 
     try {
       // Web first: in a browser defaultTargetPlatform reports the browser's
       // OS, so an OS branch would match and call FlutterUdid, which has no
       // web implementation.
       if (PlatformChecker.isWeb) {
-        final webInfo = await _deviceInfo.webBrowserInfo;
+        final webInfo = await deviceInfo.webBrowserInfo;
         deviceData.writeAll([
           webInfo.userAgent ?? '', // User agent
           webInfo.browserName.name, // Browser name
@@ -40,64 +42,49 @@ class DeviceIdGenerator {
         ]);
       } else if (PlatformChecker.isAndroid) {
         final udid = await FlutterUdid.udid;
-        final androidInfo = await _deviceInfo.androidInfo;
+        final androidInfo = await deviceInfo.androidInfo;
         deviceData.writeAll([
           udid,
-          androidInfo.id, // Android ID
           androidInfo.brand, // Device brand
           androidInfo.model, // Device model
           androidInfo.device, // Device name
           androidInfo.product, // Product name
           androidInfo.hardware, // Hardware name
-          androidInfo.display, // Display info
         ]);
       } else if (PlatformChecker.isIos) {
         final udid = await FlutterUdid.udid;
-        final iosInfo = await _deviceInfo.iosInfo;
+        final iosInfo = await deviceInfo.iosInfo;
         deviceData.writeAll([
           udid,
           iosInfo.identifierForVendor ?? '', // Vendor ID
           iosInfo.model, // Device model
-          iosInfo.name, // Device name
-          iosInfo.systemName, // OS name
-          iosInfo.systemVersion, // OS version
           iosInfo.localizedModel, // Localized model
           iosInfo.utsname.machine, // Machine type
         ]);
       } else if (PlatformChecker.isMacOs) {
         final udid = await FlutterUdid.udid;
-        final macOsInfo = await _deviceInfo.macOsInfo;
+        final macOsInfo = await deviceInfo.macOsInfo;
         deviceData.writeAll([
           udid,
-          macOsInfo.computerName, // Computer name
-          macOsInfo.hostName, // Host name
           macOsInfo.arch, // Architecture
           macOsInfo.model, // Model
-          macOsInfo.kernelVersion, // Kernel version
-          macOsInfo.osRelease, // OS release
         ]);
       } else if (PlatformChecker.isWindows) {
         final udid = await FlutterUdid.udid;
-        final windowsInfo = await _deviceInfo.windowsInfo;
+        final windowsInfo = await deviceInfo.windowsInfo;
         deviceData.writeAll([
           udid,
-          windowsInfo.computerName, // Computer name
           windowsInfo.numberOfCores.toString(), // CPU cores
           windowsInfo.systemMemoryInMegabytes.toString(), // RAM
-          windowsInfo.userName, // User name
-          windowsInfo.majorVersion.toString(), // Windows major version
-          windowsInfo.minorVersion.toString(), // Windows minor version
         ]);
       } else if (PlatformChecker.isLinux) {
         final udid = await FlutterUdid.udid;
-        final linuxInfo = await _deviceInfo.linuxInfo;
+        final linuxInfo = await deviceInfo.linuxInfo;
         deviceData.writeAll([
           udid,
           linuxInfo.id, // Linux ID
           linuxInfo.name, // Linux name
-          linuxInfo.version, // Linux version
           linuxInfo.machineId ?? '', // Machine ID
-          linuxInfo.prettyName, // Pretty name
         ]);
       } else {
         // Fallback for other platforms
@@ -108,11 +95,10 @@ class DeviceIdGenerator {
       deviceData.write(fallbackFingerprint());
     }
 
-    // Add some common system properties for additional uniqueness
+    // Platform and runtime kind, both stable for a given install
     deviceData.writeAll([
       defaultTargetPlatform.name,
       if (kIsWeb) 'web' else 'native',
-      DateTime.now().timeZoneName,
     ]);
 
     // Generate SHA-256 hash of the device data

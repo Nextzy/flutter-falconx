@@ -1,7 +1,6 @@
-import 'dart:convert';
-
 import 'package:ansicolor/ansicolor.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_faltool/utils/src/log_format.dart';
 
 final AnsiPen _normal = AnsiPen()..white(bold: true);
 final AnsiPen _error = AnsiPen()..red(bold: true);
@@ -10,26 +9,16 @@ final AnsiPen _success = AnsiPen()..green(bold: true);
 /// Prints [message] in white, pretty-printed, in debug mode only.
 void printInfo(Object? message) {
   if (kDebugMode) {
-    try {
-      const encoder = JsonEncoder.withIndent('  ');
-      print(_normal(encoder.convert(message?.toString())));
-    } on Object catch (error) {
-      print(error);
-    }
+    print(_normal(formatLogMessage(message)));
   }
 }
 
 /// Prints [message] and an optional [stacktrace] in red, debug mode only.
 void printError(Object? message, [StackTrace? stacktrace]) {
   if (kDebugMode) {
-    try {
-      const encoder = JsonEncoder.withIndent('  ');
-      print(_error(encoder.convert(message?.toString())));
-      if (stacktrace != null) {
-        print(_error(stacktrace.toString().trimRight()));
-      }
-    } on Object catch (error) {
-      print(error);
+    print(_error(formatLogMessage(message)));
+    if (stacktrace != null) {
+      print(_error(stacktrace.toString().trimRight()));
     }
   }
 }
@@ -37,11 +26,6 @@ void printError(Object? message, [StackTrace? stacktrace]) {
 /// Prints [message] in green, pretty-printed, in debug mode only.
 void printSuccess(Object? message) {
   if (kDebugMode) {
-    try {
-      const encoder = JsonEncoder.withIndent('  ');
-      print(_success(encoder.convert(message?.toString())));
-    } on Object catch (error) {
-      print(error);
-    }
+    print(_success(formatLogMessage(message)));
   }
 }

@@ -9,7 +9,7 @@ import 'package:test/test.dart';
 import 'package:yaml/yaml.dart';
 
 final String _repoRoot = p.normalize(p.absolute('../..'));
-final _falPackage = RegExp(r'^(dart|flutter)_fal\w+$');
+final _falPackage = RegExp(r'^[a-z]+_fal\w+$');
 
 void main() {
   test('shipMap matches every barrel', () async {

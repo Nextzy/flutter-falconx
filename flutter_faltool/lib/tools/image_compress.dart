@@ -276,7 +276,7 @@ class ImageCompressTool {
   /// Native platforms compress a file on disk by path, so the plugin can
   /// retry after an Android OutOfMemoryError. Everything else reads bytes:
   /// web, the Dart engine, a [debugEngineOverride] that is not a
-  /// [NativeImageCompressEngine], and an [XFile] with no path.
+  /// [NativeImageCompressEngine], and an [XFile] whose path is not a file.
   static Future<Uint8List> _compressXFile({
     required XFile file,
     required ImageCompressConfig config,
@@ -288,7 +288,7 @@ class ImageCompressTool {
     final selected = engine;
     if (!kIsWeb &&
         selected is NativeImageCompressEngine &&
-        file.path.isNotEmpty) {
+        fileExists(file.path)) {
       try {
         return await selected.compressPath(
           path: file.path,
@@ -336,10 +336,13 @@ class ImageCompressTool {
     return p.join(tempDir.path, _outputName(sourceName, format));
   }
 
+  static int _outputSequence = 0;
+
   static String _outputName(String sourceName, CompressFormat format) {
     final timestamp = DateTime.now().millisecondsSinceEpoch;
     final basename = p.basenameWithoutExtension(sourceName);
-    return 'compressed_${basename}_$timestamp${_getExtensionForFormat(format)}';
+    final extension = _getExtensionForFormat(format);
+    return 'compressed_${basename}_${timestamp}_${_outputSequence++}$extension';
   }
 
   /// Detects the output format for [file].

@@ -6,7 +6,7 @@ Every package here reaches your app once you depend on `flutter_faltool`. Do not
 |---|---|---|
 | `device_info_plus` | Per-OS device metadata for `DeviceIdGenerator` | web returns browser info, not OS device info |
 | `flutter_udid` | Stable per-install UDID, part of `DeviceIdGenerator`'s fingerprint | no web implementation — `DeviceIdGenerator` skips it on web |
-| `package_info_plus` | App version/build info, backs `PlatformChecker.isChromeOS` | none |
+| `package_info_plus` | App version/build info | none |
 | `share_plus` | OS share sheet | none |
 | `shared_preferences` | Local key-value cache; backs `DeviceIdGenerator`'s cached ID | none |
 | `path_provider` | Filesystem paths (temp dir for `ImageCompressTool.compressFile`'s non-web output) | no web implementation — `ImageCompressTool` avoids it on web |

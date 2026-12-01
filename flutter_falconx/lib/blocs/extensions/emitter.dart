@@ -153,60 +153,135 @@ extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
     WidgetDataState<T> currentState, {
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
-  }) => call(currentState.toInitial(data: data, id: id, feedback: feedback));
+  }) => call(
+    currentState.toInitial(
+      data: data,
+      id: id,
+      clearData: clearData,
+      clearId: clearId,
+      feedback: feedback,
+    ),
+  );
 
   void loading(
     WidgetDataState<T> currentState, {
     T? data,
     String? id,
-    UserFeedback? feedback,
-  }) => call(currentState.toLoading(data: data, id: id, feedback: feedback));
-
-  void fail(
-    WidgetDataState<T> currentState, {
-    T? data,
-    String? id,
-    UserFeedback? feedback,
-  }) => call(currentState.toFail(data: data, id: id, feedback: feedback));
-
-  void warning(
-    WidgetDataState<T> currentState, {
-    T? data,
-    String? id,
-    UserFeedback? feedback,
-  }) => call(currentState.toWarning(data: data, id: id, feedback: feedback));
-
-  void success(
-    WidgetDataState<T> currentState, {
-    T? data,
-    String? id,
-    UserFeedback? feedback,
-  }) => call(currentState.toSuccess(data: data, id: id, feedback: feedback));
-
-  void cancel(
-    WidgetDataState<T> currentState, {
-    T? data,
-    String? id,
-    UserFeedback? feedback,
-  }) => call(currentState.toCancel(data: data, id: id, feedback: feedback));
-
-  void saveInitial(
-    WidgetDataState<T> currentState, {
-    T? data,
-    String? id,
-    UserFeedback? feedback,
-  }) => call(currentState.toInitial(data: data, id: id, feedback: feedback));
-
-  void saveLoading(
-    WidgetDataState<T> currentState, {
-    T? data,
-    String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
   }) => call(
     currentState.toLoading(
       data: data,
       id: id,
+      clearData: clearData,
+      clearId: clearId,
+      feedback: feedback,
+    ),
+  );
+
+  void fail(
+    WidgetDataState<T> currentState, {
+    T? data,
+    String? id,
+    bool clearData = false,
+    bool clearId = false,
+    UserFeedback? feedback,
+  }) => call(
+    currentState.toFail(
+      data: data,
+      id: id,
+      clearData: clearData,
+      clearId: clearId,
+      feedback: feedback,
+    ),
+  );
+
+  void warning(
+    WidgetDataState<T> currentState, {
+    T? data,
+    String? id,
+    bool clearData = false,
+    bool clearId = false,
+    UserFeedback? feedback,
+  }) => call(
+    currentState.toWarning(
+      data: data,
+      id: id,
+      clearData: clearData,
+      clearId: clearId,
+      feedback: feedback,
+    ),
+  );
+
+  void success(
+    WidgetDataState<T> currentState, {
+    T? data,
+    String? id,
+    bool clearData = false,
+    bool clearId = false,
+    UserFeedback? feedback,
+  }) => call(
+    currentState.toSuccess(
+      data: data,
+      id: id,
+      clearData: clearData,
+      clearId: clearId,
+      feedback: feedback,
+    ),
+  );
+
+  void cancel(
+    WidgetDataState<T> currentState, {
+    T? data,
+    String? id,
+    bool clearData = false,
+    bool clearId = false,
+    UserFeedback? feedback,
+  }) => call(
+    currentState.toCancel(
+      data: data,
+      id: id,
+      clearData: clearData,
+      clearId: clearId,
+      feedback: feedback,
+    ),
+  );
+
+  void saveInitial(
+    WidgetDataState<T> currentState, {
+    T? data,
+    String? id,
+    bool clearData = false,
+    bool clearId = false,
+    UserFeedback? feedback,
+  }) => call(
+    currentState.toInitial(
+      data: data,
+      id: id,
+      clearData: clearData,
+      clearId: clearId,
+      feedback: feedback,
+      build: false,
+    ),
+  );
+
+  void saveLoading(
+    WidgetDataState<T> currentState, {
+    T? data,
+    String? id,
+    bool clearData = false,
+    bool clearId = false,
+    UserFeedback? feedback,
+  }) => call(
+    currentState.toLoading(
+      data: data,
+      id: id,
+      clearData: clearData,
+      clearId: clearId,
       feedback: feedback,
       build: false,
     ),
@@ -216,20 +291,33 @@ extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
     WidgetDataState<T> currentState, {
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
   }) => call(
-    currentState.toFail(data: data, id: id, feedback: feedback, build: false),
+    currentState.toFail(
+      data: data,
+      id: id,
+      clearData: clearData,
+      clearId: clearId,
+      feedback: feedback,
+      build: false,
+    ),
   );
 
   void saveWarning(
     WidgetDataState<T> currentState, {
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
   }) => call(
     currentState.toWarning(
       data: data,
       id: id,
+      clearData: clearData,
+      clearId: clearId,
       feedback: feedback,
       build: false,
     ),
@@ -239,11 +327,15 @@ extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
     WidgetDataState<T> currentState, {
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
   }) => call(
     currentState.toSuccess(
       data: data,
       id: id,
+      clearData: clearData,
+      clearId: clearId,
       feedback: feedback,
       build: false,
     ),
@@ -253,9 +345,18 @@ extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
     WidgetDataState<T> currentState, {
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
   }) => call(
-    currentState.toCancel(data: data, id: id, feedback: feedback, build: false),
+    currentState.toCancel(
+      data: data,
+      id: id,
+      clearData: clearData,
+      clearId: clearId,
+      feedback: feedback,
+      build: false,
+    ),
   );
 
   /// Or use:
@@ -346,7 +447,12 @@ extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
               null,
               onError: (Object error, StackTrace? stackTrace) {
                 if (!controller.isClosed) {
-                  controller.addError(error, stackTrace);
+                  controller.addError(
+                    error is Failure
+                        ? error
+                        : error.toException(stackTrace: stackTrace).toFailure(),
+                    stackTrace ?? StackTrace.current,
+                  );
                 }
                 unawaited(controller.close());
               },
@@ -360,7 +466,10 @@ extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
                 },
                 (failure, stacktrace) {
                   if (!controller.isClosed) {
-                    controller.addError(failure);
+                    controller.addError(
+                      failure.toFailure(),
+                      stacktrace ?? StackTrace.current,
+                    );
                   }
                   unawaited(controller.close());
                 },
@@ -440,7 +549,12 @@ extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
               null,
               onError: (Object error, StackTrace? stackTrace) {
                 if (!controller.isClosed) {
-                  controller.addError(error, stackTrace);
+                  controller.addError(
+                    error is Failure
+                        ? error
+                        : error.toException(stackTrace: stackTrace).toFailure(),
+                    stackTrace ?? StackTrace.current,
+                  );
                 }
                 unawaited(controller.close());
               },
@@ -454,7 +568,10 @@ extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
                 },
                 (failure, stacktrace) {
                   if (!controller.isClosed) {
-                    controller.addError(failure);
+                    controller.addError(
+                      failure.toFailure(),
+                      stacktrace ?? StackTrace.current,
+                    );
                   }
                   unawaited(controller.close());
                 },

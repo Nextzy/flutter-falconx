@@ -34,9 +34,6 @@ class ConnectivityInterceptor extends Interceptor {
 
   ///========================= PRIVATE METHOD =========================///
   bool _isNoConnectedInternet(List<ConnectivityResult> result) {
-    return !result.contains(ConnectivityResult.wifi) &&
-        !result.contains(ConnectivityResult.ethernet) &&
-        !result.contains(ConnectivityResult.mobile) &&
-        !result.contains(ConnectivityResult.vpn);
+    return result.isEmpty || !result.hasConnectivity;
   }
 }

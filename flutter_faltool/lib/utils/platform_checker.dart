@@ -3,7 +3,7 @@ import 'package:flutter_faltool/utils/platform_checker_web.dart'
     if (dart.library.io) 'platform_checker_stub.dart'
     as web_impl;
 
-enum DevicePlatform { android, ios, windows, macOs, linux, web }
+enum DevicePlatform { android, ios, windows, macOs, linux, fuchsia, web }
 
 class PlatformChecker {
   static DevicePlatform get platform {
@@ -17,13 +17,16 @@ class PlatformChecker {
       return DevicePlatform.windows;
     } else if (isMacOs) {
       return DevicePlatform.macOs;
+    } else if (isFuchsia) {
+      return DevicePlatform.fuchsia;
     } else {
       return DevicePlatform.web;
     }
   }
 
   static bool get isNativeApplicaation =>
-      (isAndroid || isIos || isWindows || isLinux || isMacOs) && isNotWeb; //
+      (isAndroid || isIos || isWindows || isLinux || isMacOs || isFuchsia) &&
+      isNotWeb; //
   static bool get isNotNativeApplicaation => !isNativeApplicaation; //
 
   static bool get isMobile => isAndroid || isIos; //
@@ -53,7 +56,7 @@ class PlatformChecker {
   static bool get isAndroidNative => isAndroid && isNotWeb; //
   static bool get isNotAndroidNative => !isAndroidNative; //
   static bool get isAndroidOnWeb =>
-      isWeb && userAgent.toLowerCase().contains('android'); //
+      _isBrowser && _lowerUserAgent.contains('android'); //
   static bool get isNotAndroidOnWeb => !isAndroidOnWeb; //
 
   static bool get isIos => defaultTargetPlatform == TargetPlatform.iOS; //
@@ -61,7 +64,7 @@ class PlatformChecker {
   static bool get isIosNative => isIos && isNotWeb; //
   static bool get isNotIosNative => !isIosNative; //
   static bool get isIosOnWeb => //
-      isWeb && userAgent.toLowerCase().contains('iphone'); //
+      _isBrowser && _lowerUserAgent.contains('iphone'); //
   static bool get isNotIosOnWeb => !isIosOnWeb; //
 
   static bool get isLinux => defaultTargetPlatform == TargetPlatform.linux; //
@@ -69,7 +72,9 @@ class PlatformChecker {
   static bool get isLinuxNative => isLinux && isNotWeb; //
   static bool get isNotLinuxNative => !isLinuxNative; //
   static bool get isLinuxOnWeb =>
-      isWeb && userAgent.toLowerCase().contains('linux'); //
+      _isBrowser &&
+      _lowerUserAgent.contains('linux') &&
+      !_lowerUserAgent.contains('android'); //
   static bool get isNotLinuxOnWeb => !isLinuxOnWeb; //
 
   static bool get isWindows =>
@@ -78,7 +83,7 @@ class PlatformChecker {
   static bool get isWindowsNative => isWindows && isNotWeb; //
   static bool get isNotWindowsNative => !isWindowsNative; //
   static bool get isWindowsOnWeb =>
-      isWeb && userAgent.toLowerCase().contains('windows'); //
+      _isBrowser && _lowerUserAgent.contains('windows'); //
   static bool get isNotWindowsOnWeb => !isWindowsOnWeb; //
 
   static bool get isMacOs => defaultTargetPlatform == TargetPlatform.macOS; //
@@ -86,7 +91,7 @@ class PlatformChecker {
   static bool get isMacOsNative => isMacOs && isNotWeb; //
   static bool get isNotMacOsNative => !isMacOsNative; //
   static bool get isMacOsOnWeb =>
-      isWeb && userAgent.toLowerCase().contains('macintosh'); //
+      _isBrowser && _lowerUserAgent.contains('macintosh'); //
   static bool get isNotMacOsOnWeb => !isMacOsOnWeb; //
 
   static bool get isFuchsia =>
@@ -95,36 +100,47 @@ class PlatformChecker {
   static bool get isFuchsiaNative => isFuchsia && isNotWeb; //
   static bool get isNotFuchsiaNative => !isFuchsiaNative; //
 
+  /// Whether the app runs on Chrome OS through the Android runtime (ARC).
   static Future<bool> get isChromeOS async {
-    final packageInfo = await PackageInfo.fromPlatform();
-
-    // Check if the app is running on an Android device with a Chrome OS package
-    if (isAndroid && packageInfo.packageName.startsWith('dev.flutter')) {
-      final version = packageInfo.version;
-      final versionComponents = version.split('.');
-      final majorVersion = int.parse(versionComponents[0]);
-
-      return majorVersion >= 50;
-    }
-
-    return false;
+    if (!isAndroidNative) return false;
+    final info = await DeviceInfoPlugin().androidInfo;
+    return info.systemFeatures.contains(_chromeOsSystemFeature);
   }
+
+  static const _chromeOsSystemFeature = 'org.chromium.arc';
 
   ///========================= WEBSITE =========================///
 
-  static String get userAgent => kIsWeb ? web_impl.getUserAgent() : '';
+  /// Replaces [userAgent] and makes the `*OnWeb` getters treat the run as a
+  /// browser; tests only.
+  @visibleForTesting
+  static String? debugUserAgentOverride;
+
+  static String get userAgent =>
+      debugUserAgentOverride ?? (kIsWeb ? web_impl.getUserAgent() : '');
+
+  static bool get _isBrowser => isWeb || debugUserAgentOverride != null;
+
+  static String get _lowerUserAgent => userAgent.toLowerCase();
+
+  static bool get _isChromiumEngine =>
+      userAgent.contains('Chrome/') || userAgent.contains('Chromium/');
 
   static bool get isChromeWeb =>
-      userAgent.contains('Chrome') && !userAgent.contains('Chromium'); //
-  static bool get isChromiumWeb => !userAgent.contains('Chromium'); //
+      _isChromiumEngine &&
+      !userAgent.contains('Chromium') &&
+      !userAgent.contains('Edg/') &&
+      !userAgent.contains('OPR/') &&
+      !userAgent.contains('SamsungBrowser/'); //
+  static bool get isChromiumWeb => _isChromiumEngine; //
   static bool get isFirefoxWeb => userAgent.contains('Firefox'); //
   static bool get isInternetExplorerWeb => userAgent.contains('Trident/7.0'); //
-  static bool get isBraveWeb => userAgent.contains('Brave'); //
+  static bool get isBraveWeb => isWeb && web_impl.isBrave(); //
 
   static bool get isInAppBrowser =>
-      userAgent.contains('instagram') ||
-      userAgent.contains('fbav') ||
-      userAgent.contains('kakaotalk') ||
-      userAgent.contains('whatsapp') ||
-      userAgent.contains('line');
+      _lowerUserAgent.contains('instagram') ||
+      _lowerUserAgent.contains('fbav/') ||
+      _lowerUserAgent.contains('kakaotalk') ||
+      _lowerUserAgent.contains('whatsapp/') ||
+      _lowerUserAgent.contains(' line/');
 }

@@ -12,7 +12,7 @@ abstract class ValidatorCubit<DATA> extends Cubit<ValidateState<DATA?>> {
 
   Failure? onValidate(DATA? data);
 
-  bool get isValid => onValidate(state.data) == null;
+  bool get isValid => state.failure == null && onValidate(state.data) == null;
 
   bool get isInvalid => !isValid;
 
@@ -31,7 +31,8 @@ abstract class ValidatorCubit<DATA> extends Cubit<ValidateState<DATA?>> {
     FeedbackLevel level = FeedbackLevel.medium,
   }) {
     emit(
-      ValidateState<DATA>(
+      ValidateState<DATA?>(
+        data: state.data,
         failure: Failure(message: userMessage, level: level),
       ),
     );

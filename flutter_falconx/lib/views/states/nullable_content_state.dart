@@ -28,42 +28,89 @@ class NullableContentState<T> extends Cubit<WidgetDataState<T?>> {
 
   T? get data => state.data;
 
-  set data(T? data) => success(data: data);
+  set data(T? data) => emit(WidgetDataState.success(data));
 
-  void initial({T? data, UserFeedback? feedback}) {
-    emit(WidgetDataState.initial(data ?? state.data, feedback: feedback));
+  /// Returns the data a helper emits: [data] replaces, `null` keeps, and
+  /// [clearData] clears.
+  T? _resolve(T? data, {required bool clearData}) {
+    assert(!(data != null && clearData), 'Pass data or clearData, not both.');
+    return clearData ? null : data ?? state.data;
+  }
+
+  void initial({T? data, bool clearData = false, UserFeedback? feedback}) {
+    emit(
+      WidgetDataState.initial(
+        _resolve(data, clearData: clearData),
+        feedback: feedback,
+      ),
+    );
   }
 
   void empty() {
     emit(WidgetDataState.empty(null));
   }
 
-  void success({T? data, UserFeedback? feedback}) {
-    emit(WidgetDataState.success(data ?? state.data, feedback: feedback));
+  void success({T? data, bool clearData = false, UserFeedback? feedback}) {
+    emit(
+      WidgetDataState.success(
+        _resolve(data, clearData: clearData),
+        feedback: feedback,
+      ),
+    );
   }
 
-  void loading({T? data, UserFeedback? feedback}) {
-    emit(WidgetDataState.loading(data ?? state.data, feedback: feedback));
+  void loading({T? data, bool clearData = false, UserFeedback? feedback}) {
+    emit(
+      WidgetDataState.loading(
+        _resolve(data, clearData: clearData),
+        feedback: feedback,
+      ),
+    );
   }
 
-  void cancel({T? data, UserFeedback? feedback}) {
-    emit(WidgetDataState.cancel(data ?? state.data, feedback: feedback));
+  void cancel({T? data, bool clearData = false, UserFeedback? feedback}) {
+    emit(
+      WidgetDataState.cancel(
+        _resolve(data, clearData: clearData),
+        feedback: feedback,
+      ),
+    );
   }
 
-  void disabled({T? data, UserFeedback? feedback}) {
-    emit(WidgetDataState.disabled(data ?? state.data, feedback: feedback));
+  void disabled({T? data, bool clearData = false, UserFeedback? feedback}) {
+    emit(
+      WidgetDataState.disabled(
+        _resolve(data, clearData: clearData),
+        feedback: feedback,
+      ),
+    );
   }
 
-  void warning({T? data, Warning? feedback}) {
-    emit(WidgetDataState.warning(data ?? state.data, feedback: feedback));
+  void warning({T? data, bool clearData = false, Warning? feedback}) {
+    emit(
+      WidgetDataState.warning(
+        _resolve(data, clearData: clearData),
+        feedback: feedback,
+      ),
+    );
   }
 
-  void selected({T? data, UserFeedback? feedback}) {
-    emit(WidgetDataState.selected(data ?? state.data, feedback: feedback));
+  void selected({T? data, bool clearData = false, UserFeedback? feedback}) {
+    emit(
+      WidgetDataState.selected(
+        _resolve(data, clearData: clearData),
+        feedback: feedback,
+      ),
+    );
   }
 
-  void fail({T? data, Failure? feedback}) {
-    emit(WidgetDataState.fail(data ?? state.data, feedback: feedback));
+  void fail({T? data, bool clearData = false, Failure? feedback}) {
+    emit(
+      WidgetDataState.fail(
+        _resolve(data, clearData: clearData),
+        feedback: feedback,
+      ),
+    );
   }
 }
 

@@ -10,7 +10,7 @@ typedef BlocWidgetListenerEvent<S> = void Function(
   Object? data,
 );
 typedef CanPopListener<S> = bool Function(S state);
-typedef PopListener<S> = void Function(S state, Object? result);
+typedef PopListener<S> = void Function(S state, bool didPop, Object? result);
 
 abstract class FalconNullableWidgetBlocState<
   WIDGET extends StatefulWidget,
@@ -109,9 +109,8 @@ abstract class FalconBlocState<
       ? PopScope(
           canPop: canPop?.call(state) ?? true,
           onPopInvokedWithResult: (didPop, result) {
-            if (didPop) return;
-            clearFocus();
-            onPop?.call(state, result);
+            if (!didPop) clearFocus();
+            onPop?.call(state, didPop, result);
           },
           child: child,
         )

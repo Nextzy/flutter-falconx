@@ -59,7 +59,6 @@ import 'package:flutter_faltool/flutter_faltool.dart';
 | Need | Use | Ref |
 |---|---|---|
 | BLoC with Either and stream fetching | `FalconBloc`, `FalconWidgetDataStateBloc`, `FalconNullableWidgetDataStateBloc` | `references/state.md` |
-| Behaviour/replay/publish subjects as BLoC | `BehaviorBloc`, `PublishBloc`, `ReplayBloc` | `references/state.md` |
 | Single-value cubits | `BoolCubit`, `IntCubit`, `StringCubit`, `EnumCubit<T>`, `TypeCubit<T>` | `references/state.md` |
 | Form validation widgets | `ValidateBuilder`, `DisabledBuilder`, `ValidatorCubit`, `ValidateState<DATA>` | `references/state.md` |
 | Loading/success/fail UI from state | `FullWidgetStatesBuilder`, `ContentState<T>`, `NullableContentState<T>`, `FalconApplicationState`, `FalconBlocState` family, `FullWidgetStatesNotifier`, `PopResult` | `references/state.md` |

@@ -6,7 +6,7 @@ For `BaseHttpClient`, Retrofit, `HttpClientConfig`, interceptor configuration, a
 
 ## `ConnectivityInterceptor`
 
-A Dio interceptor that rejects a request before it leaves the device when there is no usable connection (wifi, ethernet, mobile, or VPN).
+A Dio interceptor that rejects a request before it leaves the device only when there is no connection (`none` or an empty result); any other connection type, bluetooth, satellite, and other included, passes.
 
 ```dart
 class ConnectivityInterceptor extends Interceptor {
@@ -67,4 +67,4 @@ For general debug logging outside a network context, prefer `Log` from `flutter_
 ## Gotchas
 
 - `ConnectivityInterceptor` checks connectivity per request; it does not cache the result. For a continuous connectivity stream for UI banners, use `InternetConnectionBloc` from `flutter_falconx`.
-- `EitherStreamFetcherList.fetchStream` treats a debounce hit for a key that resolved to a different generic type as a fallback: it creates a brand-new fetcher rather than crashing on the cast, but this only happens if you reuse a `key` across mismatched types.
+- `EitherStreamFetcherList.fetchStream` treats a debounce hit for a key that resolved to a different generic type as a fallback: it closes the old fetcher and creates a brand-new one rather than crashing on the cast, but this only happens if you reuse a `key` across mismatched types.

@@ -13,7 +13,7 @@ Answers "does flutter_falstore already provide this?" here and routes "how do I 
 |---|---|---|
 | Secure key-value storage | `SecureStorage.instance.save/load/loadSafe` | `references/storage.md` |
 | JSON and typed values | `saveJson`, `loadJson`, `loadTyped<T>` | `references/storage.md` |
-| Batch and atomic update | `saveMultiple`, `loadMultiple`, `loadAll`, `update`, `containsKey`, `delete`, `deleteAll` | `references/storage.md` |
+| Batch update with rollback | `saveMultiple`, `loadMultiple`, `loadAll`, `update`, `containsKey`, `delete`, `deleteAll` | `references/storage.md` |
 | Storage failure | `StorageException` | `references/storage.md` |
 | Fake storage in tests | `SecureStorage.testing(storage: ...)` | `references/storage.md` |
 | Third-party lib, free with this package | `flutter_secure_storage` | `references/third-party.md` |
@@ -27,6 +27,7 @@ Answers "does flutter_falstore already provide this?" here and routes "how do I 
 ## Gotchas
 
 - `loadSafe` swallows every error and returns `defaultData`; it never throws `StorageException`. Use `load` to tell "not found" from "storage read failed".
+- `saveMultiple` is not atomic: on failure it restores prior values, and `StorageException.rollbackErrors` is non-empty when a restore failed too.
 - `SecureStorage.testing` is for tests only; production code always uses `SecureStorage.instance`.
 - Importing this package's barrel next to `package:material_ui/material_ui.dart` needs no `hide` (5.0.0, verified with the analyzer); its own export chain carries no colliding name.
 

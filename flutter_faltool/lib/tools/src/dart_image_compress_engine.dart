@@ -83,19 +83,24 @@ Uint8List _compressSync(_DartCompressRequest request) {
 
   // Same rule as NativeImageCompressEngine: scale down so the result is
   // never smaller than minWidth x minHeight; never scale up; a 0 in either
-  // dimension disables resizing on every engine.
+  // dimension disables resizing on every engine. The dominant side lands
+  // exactly on its minimum; the other truncates, as on the native engines.
   if (request.minWidth > 0 &&
       request.minHeight > 0 &&
       image.width > request.minWidth &&
       image.height > request.minHeight) {
-    final scale = _max(
-      request.minWidth / image.width,
-      request.minHeight / image.height,
-    );
+    final widthDominates =
+        request.minWidth * image.height >= request.minHeight * image.width;
+    final width = widthDominates
+        ? request.minWidth
+        : image.width * request.minHeight ~/ image.height;
+    final height = widthDominates
+        ? image.height * request.minWidth ~/ image.width
+        : request.minHeight;
     image = img.copyResize(
       image,
-      width: (image.width * scale).round(),
-      height: (image.height * scale).round(),
+      width: width,
+      height: height,
       interpolation: img.Interpolation.average,
     );
   }
@@ -111,5 +116,3 @@ Uint8List _compressSync(_DartCompressRequest request) {
       throw UnsupportedError('HEIC is not supported by the Dart engine');
   }
 }
-
-double _max(double a, double b) => a > b ? a : b;

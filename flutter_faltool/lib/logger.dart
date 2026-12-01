@@ -2,6 +2,7 @@
 // ignore_for_file: unused_field
 
 import 'package:flutter_faltool/src/src.dart';
+import 'package:flutter_faltool/utils/src/log_format.dart';
 
 /// A comprehensive logging utility for Falcon applications.
 ///
@@ -68,9 +69,8 @@ class Log {
     StackTrace? stackTrace,
   }) {
     if (!kReleaseMode) {
-      final finalTag = tag ?? error.runtimeType.toString();
       _logger.t(
-        '$finalTag: $message',
+        logLine(message, tag: tag, error: error),
         time: time,
         error: error,
         stackTrace: stackTrace ?? StackTrace.current,
@@ -90,9 +90,8 @@ class Log {
     StackTrace? stackTrace,
   }) {
     if (!kReleaseMode) {
-      final finalTag = tag ?? error.runtimeType.toString();
       _logger.d(
-        '$finalTag: $message',
+        logLine(message, tag: tag, error: error),
         time: time,
         error: error,
         stackTrace: stackTrace ?? StackTrace.current,
@@ -112,9 +111,8 @@ class Log {
     StackTrace? stackTrace,
   }) {
     if (!kReleaseMode) {
-      final finalTag = tag ?? error.runtimeType.toString();
       _logger.i(
-        '$finalTag: $message',
+        logLine(message, tag: tag, error: error),
         time: time,
         error: error,
         stackTrace: stackTrace ?? StackTrace.current,
@@ -137,24 +135,23 @@ class Log {
     StackTrace? stackTrace,
   }) {
     if (!kReleaseMode) {
-      final finalTag = tag ?? error.runtimeType.toString();
       if (message is Error) {
         _logger.w(
-          '$finalTag: $message',
+          logLine(message, tag: tag, error: error),
           time: time,
           error: error ?? message,
           stackTrace: stackTrace ?? message.stackTrace ?? StackTrace.current,
         );
       } else if (message is Exception) {
         _logger.w(
-          '$finalTag: $message',
+          logLine(message, tag: tag, error: error),
           time: time,
           error: error ?? message,
           stackTrace: stackTrace ?? StackTrace.current,
         );
       } else {
         _logger.w(
-          '$finalTag: $message',
+          logLine(message, tag: tag, error: error),
           time: time,
           error: error,
           stackTrace: stackTrace ?? StackTrace.current,
@@ -174,9 +171,8 @@ class Log {
     DateTime? time,
   }) {
     if (!kReleaseMode) {
-      final finalTag = tag ?? error.runtimeType.toString();
       _logger.e(
-        '$finalTag: $error',
+        logLine(error, tag: tag, error: error),
         error: error,
         stackTrace: stackTrace ?? StackTrace.current,
         time: time,
@@ -199,24 +195,23 @@ class Log {
     StackTrace? stackTrace,
   }) {
     if (!kReleaseMode) {
-      final finalTag = tag ?? error.runtimeType.toString();
       if (message is Error) {
         _logger.e(
-          '$finalTag: $message',
+          logLine(message, tag: tag, error: error),
           time: time,
           error: error ?? message,
           stackTrace: stackTrace ?? message.stackTrace ?? StackTrace.current,
         );
       } else if (message is Exception) {
         _logger.e(
-          '$finalTag: $message',
+          logLine(message, tag: tag, error: error),
           time: time,
           error: error ?? message,
           stackTrace: stackTrace ?? StackTrace.current,
         );
       } else {
         _logger.e(
-          '$finalTag: $message',
+          logLine(message, tag: tag, error: error),
           time: time,
           error: error,
           stackTrace: stackTrace ?? StackTrace.current,
@@ -231,9 +226,7 @@ class Log {
   /// formatting if applicable.
   static void title(Object? message) {
     if (!kReleaseMode) {
-      const encoder = JsonEncoder.withIndent('  ');
-      final prettyPrint = encoder.convert(message?.toString() ?? 'Null');
-      _printLong(_title(prettyPrint));
+      _printLong(_title(formatLogMessage(message)));
     }
   }
 
@@ -243,9 +236,7 @@ class Log {
   /// formatting if applicable.
   static void success(Object? message) {
     if (!kReleaseMode) {
-      const encoder = JsonEncoder.withIndent('  ');
-      final prettyPrint = encoder.convert(message?.toString() ?? 'Null');
-      _printLong(_success(prettyPrint));
+      _printLong(_success(formatLogMessage(message)));
     }
   }
 
@@ -261,9 +252,8 @@ class Log {
     StackTrace? stackTrace,
   }) {
     if (!kReleaseMode) {
-      final finalTag = tag ?? error.runtimeType.toString();
       _logger.f(
-        '$finalTag: $message',
+        logLine(message, tag: tag, error: error),
         time: time,
         error: error,
         stackTrace: stackTrace ?? StackTrace.current,

@@ -350,18 +350,42 @@ class WidgetDataState<T> {
     );
   }
 
+  /// Returns the data a transition selects.
+  ///
+  /// A non-null [data] replaces, `null` keeps, and [clearData] clears.
+  T _resolveData(T? data, {required bool clearData}) {
+    assert(!(data != null && clearData), 'Pass data or clearData, not both.');
+    assert(!clearData || null is T, 'Cannot clear data of non-nullable $T.');
+    if (clearData) return null as T;
+    return data ?? this.data;
+  }
+
+  /// Returns the id a transition selects.
+  ///
+  /// A non-null [id] replaces, `null` keeps, and [clearId] clears.
+  String? _resolveId(String? id, {required bool clearId}) {
+    assert(!(id != null && clearId), 'Pass id or clearId, not both.');
+    if (clearId) return null;
+    return id ?? this.id;
+  }
+
   /// Generic state transition method that reduces duplication.
+  ///
+  /// A non-null [data] or [id] replaces the current value, `null` keeps it,
+  /// and [clearData] or [clearId] sets it to `null`.
   WidgetDataState<T> toState(
     FullWidgetState newState, {
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) {
     return WidgetDataState.create(
       newState,
-      data ?? this.data,
-      id: id ?? this.id,
+      _resolveData(data, clearData: clearData),
+      id: _resolveId(id, clearId: clearId),
       feedback: feedback,
       build: build ?? true,
     );
@@ -371,12 +395,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toInitial({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.initial,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -384,12 +412,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toNormal({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.normal,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -397,12 +429,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toEmpty({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.empty,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -410,12 +446,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toLoading({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.loading,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -423,12 +463,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toSuccess({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.success,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -436,12 +480,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toWarning({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.warning,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback ?? const Warning(),
     build: build,
   );
@@ -449,12 +497,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toFail({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.fail,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback ?? const Failure(),
     build: build,
   );
@@ -463,12 +515,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toHovered({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.hovered,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -476,12 +532,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toFocused({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.focused,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -489,12 +549,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toPressed({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.pressed,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -502,12 +566,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toDragged({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.dragged,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -515,12 +583,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toSelected({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.selected,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -528,12 +600,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toScrolledUnder({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.scrolledUnder,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -541,12 +617,16 @@ class WidgetDataState<T> {
   WidgetDataState<T> toDisabled({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.disabled,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
@@ -554,29 +634,38 @@ class WidgetDataState<T> {
   WidgetDataState<T> toCancel({
     T? data,
     String? id,
+    bool clearData = false,
+    bool clearId = false,
     UserFeedback? feedback,
     bool? build,
   }) => toState(
     FullWidgetState.cancel,
     data: data,
     id: id,
+    clearData: clearData,
+    clearId: clearId,
     feedback: feedback,
     build: build,
   );
 
   /// Creates a copy of this state with optional parameter updates.
   /// Note: Events are never copied as they should be used only once.
+  ///
+  /// A non-null [data] or [id] replaces the current value, `null` keeps it,
+  /// and [clearData] or [clearId] sets it to `null`.
   WidgetDataState<T> copyWith({
     FullWidgetState? state,
     String? id,
+    bool clearId = false,
     UserFeedback? feedback,
     T? data,
+    bool clearData = false,
     bool? build,
   }) {
     return WidgetDataState._(
       state: state ?? this.state,
-      id: id ?? this.id,
-      data: data ?? this.data,
+      id: _resolveId(id, clearId: clearId),
+      data: _resolveData(data, clearData: clearData),
       feedback: feedback ?? this.feedback,
       build: build ?? true,
       event: null, // Events are not copied

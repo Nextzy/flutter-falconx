@@ -33,16 +33,6 @@ class UsersBloc extends FalconBloc<UsersEvent, WidgetDataState<List<User>>> {
 
 `FalconWidgetDataStateBloc<EVENT, DATA>` and `FalconNullableWidgetDataStateBloc<EVENT, DATA>` extend `FalconBloc` and pre-wrap the state in `WidgetDataState<DATA>` / `WidgetDataState<DATA?>`, exposing a `DATA` / `DATA?` `data` getter. Both are otherwise empty scaffolding — build events with `on<EVENT>` as usual.
 
-## `BehaviorBloc` / `PublishBloc` / `ReplayBloc`
-
-```dart
-abstract class BehaviorBloc<EVENT, STATE> extends FalconBloc<EVENT, STATE> { BehaviorBloc(STATE initialState); }
-abstract class PublishBloc<EVENT, STATE> extends FalconBloc<EVENT, STATE> { PublishBloc(STATE initialState); }
-abstract class ReplayBloc<EVENT, STATE> extends FalconBloc<EVENT, STATE> { ReplayBloc(STATE initialState); }
-```
-
-Each overrides `stream` with an `rxdart` `BehaviorSubject` / `PublishSubject` / `ReplaySubject` in place of the plain `Bloc` stream. Subclass exactly like `FalconBloc`; pick the variant by the replay semantics your listeners need.
-
 ## Value cubits
 
 ```dart
@@ -95,7 +85,7 @@ class ValidateState<DATA> {
   DATA? get data;
   Failure? get failure;
   bool get canBuild;
-  ValidateState<DATA> copyWith({DATA? data, Failure? failure, bool? build});
+  ValidateState<DATA> copyWith({DATA? data, Failure? failure, bool? build, bool clearData = false, bool clearFailure = false}); // null or omitted keeps, a clear flag clears
 }
 ```
 
@@ -148,7 +138,7 @@ class FullWidgetStatesNotifier extends ValueNotifier<FullWidgetStates> {
 }
 ```
 
-`ContentState<T>` and `NullableContentState<T>` are `Cubit<WidgetDataState<T>>` / `Cubit<WidgetDataState<T?>>` wrappers with `initial`, `success`, `loading`, `cancel`, `disabled`, `warning`, `selected`, `fail` emit helpers, `data` getter/setter, `status`, and the same `is*`/`isNot*` state getters as `WidgetDataState`. Pair each with `ContentBuilder<T>` / `NullableContentBuilder<T>` (`BlocBuilder` subclasses that take the cubit as `content:`).
+`ContentState<T>` and `NullableContentState<T>` are `Cubit<WidgetDataState<T>>` / `Cubit<WidgetDataState<T?>>` wrappers with `initial`, `success`, `loading`, `cancel`, `disabled`, `warning`, `selected`, `fail` emit helpers, `data` getter/setter, `status`, and the same `is*`/`isNot*` state getters as `WidgetDataState`. Each emit helper takes `T? data`: a non-null value replaces the current data, and `null` or omitted keeps it. `NullableContentState` helpers also take `clearData: true` to set the data to `null` (a value together with `clearData` asserts), and its `data` setter assigns directly, so `content.data = null` clears; `ContentState` holds non-nullable data and has no flag. Pair each with `ContentBuilder<T>` / `NullableContentBuilder<T>` (`BlocBuilder` subclasses that take the cubit as `content:`).
 
 ```dart
 final name = ContentState<String>.initial('');
@@ -179,7 +169,7 @@ abstract class FalconNullableWidgetBlocState<WIDGET extends StatefulWidget, BLOC
 }
 ```
 
-`buildWithBloc` picks `failBuilder`/`warningBuilder`/`loadingBuilder` by `state.isFail`/`isWarning`/`isLoading`, falls back to `builder`, wraps the result in a `GestureDetector` that clears focus on tap, and applies `PopScope` when `canPop`/`onPop` is set.
+`buildWithBloc` picks `failBuilder`/`warningBuilder`/`loadingBuilder` by `state.isFail`/`isWarning`/`isLoading`, falls back to `builder`, wraps the result in a `GestureDetector` that clears focus on tap, and applies `PopScope` when `canPop`/`onPop` is set. `onPop` is a `PopListener<S>`, `void Function(S state, bool didPop, Object? result)`, mirroring `PopScope.onPopInvokedWithResult`: it runs on every pop attempt, with `didPop` true when the route popped and false when `canPop` blocked it; focus clears only when the pop was blocked.
 
 ```dart
 class UsersScreen extends StatefulWidget {
@@ -218,14 +208,13 @@ class PopResult<D extends Object?> extends Equatable {
 
 ```dart
 extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
-  void initial(WidgetDataState<T> currentState, {T? data, String? id, UserFeedback? feedback});
-  void loading(WidgetDataState<T> currentState, {T? data, String? id, UserFeedback? feedback});
-  void success(WidgetDataState<T> currentState, {T? data, String? id, UserFeedback? feedback});
-  void fail(WidgetDataState<T> currentState, {T? data, String? id, UserFeedback? feedback});
-  void warning(WidgetDataState<T> currentState, {T? data, String? id, UserFeedback? feedback});
-  void cancel(WidgetDataState<T> currentState, {T? data, String? id, UserFeedback? feedback});
-  // saveLoading/saveSuccess/saveFail/saveWarning/saveCancel: same signature, build: false
-  // saveInitial: same signature; see Gotchas
+  void initial(WidgetDataState<T> currentState, {T? data, String? id, bool clearData = false, bool clearId = false, UserFeedback? feedback});
+  void loading(WidgetDataState<T> currentState, {T? data, String? id, bool clearData = false, bool clearId = false, UserFeedback? feedback});
+  void success(WidgetDataState<T> currentState, {T? data, String? id, bool clearData = false, bool clearId = false, UserFeedback? feedback});
+  void fail(WidgetDataState<T> currentState, {T? data, String? id, bool clearData = false, bool clearId = false, UserFeedback? feedback});
+  void warning(WidgetDataState<T> currentState, {T? data, String? id, bool clearData = false, bool clearId = false, UserFeedback? feedback});
+  void cancel(WidgetDataState<T> currentState, {T? data, String? id, bool clearData = false, bool clearId = false, UserFeedback? feedback});
+  // saveInitial/saveLoading/saveSuccess/saveFail/saveWarning/saveCancel: same signature, build: false
   void event(WidgetDataState<T> currentState, Object event, {Object? data});
 
   Future<void> callStream<A>({required Stream<WidgetDataState<A?>> call, required void Function(WidgetDataState<A?> result) onData, VoidFailureCallback? onFailure});
@@ -236,7 +225,9 @@ extension WidgetDataStateEmitterExtensions<T> on Emitter<WidgetDataState<T>> {
 }
 ```
 
-`callEitherStream`/`callEitherFuture` consume `fpdart`'s `Either<Failure, A>`; `callResultStream`/`callResultFuture` consume `dart_falmodel`'s `Result<A>` — pick the one matching what your repository layer returns. Every `call*` variant emits `WidgetDataState.loading(null)` first, forwards `Failure`s to `onFailure`, and reports non-`Failure` errors through `FlutterError.reportError`.
+`data` and `id` follow the rule of `flutter_falmodel`: a non-null value replaces, `null` or omitted keeps, `clearData: true` or `clearId: true` clears.
+
+`callEitherStream`/`callEitherFuture` consume `fpdart`'s `Either<Failure, A>`; `callResultStream`/`callResultFuture` consume `dart_falmodel`'s `Result<A>` — pick the one matching what your repository layer returns. Every `call*` variant emits `WidgetDataState.loading(null)` first, forwards `Failure`s to `onFailure`; the `Result` variants turn any source error into a `Failure` for `onFailure`, while the others report non-`Failure` errors through `FlutterError.reportError`.
 
 ```dart
 on<LoadProfile>((event, emit) => emit.callResultFuture(
@@ -249,12 +240,10 @@ on<LoadProfile>((event, emit) => emit.callResultFuture(
 ## Also in this package
 
 - `BlocEvent<Event>` (`{name, data}` pair) for BLoC-to-widget one-off events outside `WidgetDataState.addEvent`.
-- `FalconFutureExtensions<T>` on `Future<T>`: `toEitherFailure()` / `toEitherException()` unwrap a `DioException` and convert any other error into a `Failure` / `CommonException`.
+- `FalconFutureExtensions<T>` on `Future<T>`: `toEitherFailure()` / `toEitherException()` convert an error into a `Failure` / `CommonException`: a `DioException` whose `.error` is a `CommonException` yields it; one with no response yields its `.error` classified (socket, TLS, timeout); otherwise the `DioException` is converted by HTTP status. Any other error converts directly. `handleError` receives the converted exception.
 - `BuildConfig.debug` / `BuildConfig.release` — thin wrapper over `kReleaseMode`.
 
 ## Gotchas
 
-- Change a `ValidatorCubit`'s state through `validate(...)`, `clear()`, or `emitErrorMessage(...)`; a direct `emit` skips `onValidate`, so `state.failure` can disagree with `isValid`.
+- Change a `ValidatorCubit`'s state through `validate(...)`, `clear()`, or `emitErrorMessage(...)`; `emit` is a plain protected `Cubit` method that skips `onValidate`. `isValid` is false while `state.failure` is set, so a server error from `emitErrorMessage` (which keeps `state.data`) holds until the next `validate(...)` or `clear()`.
 - `WillPopListener` and the `onWillPop` parameter were removed in 4.0.0; pass `canPop`/`onPop` to `buildWithBloc`.
-- `BehaviorBloc`/`PublishBloc`/`ReplayBloc` only change which `rxdart` subject backs `stream`; they do not publish into that subject automatically — `emit` still drives it through the normal `Bloc` machinery.
-- `Emitter.saveInitial` does not pass `build: false`, unlike the other `save*` extensions, so its state still rebuilds listeners.

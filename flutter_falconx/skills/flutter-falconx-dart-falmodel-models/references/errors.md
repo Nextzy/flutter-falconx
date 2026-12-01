@@ -6,11 +6,11 @@
 
 Construct: `Result.success(v)`, `Result.failure(CommonException)`, `Result.dataFailure(code:, ...)` (wraps `DataLayerException`), `Result.domainFailure(code:, ...)` (wraps `DomainLayerException`); the extra named parameters are `userMessage`, `developerMessage`, `originalException`, `stackTrace`.
 
-Read: `isSuccess`, `isFailure`, `value` (throws on failure), `valueOrNull`, `valueOr(default)`, `exception` (throws on success), `exceptionOrNull`, `stackTraceOrNull`.
+Read: `isSuccess`, `isFailure`, `value` (throws on failure), `valueOrNull`, `valueOr(default)` (a success holding `null` returns `null`, not the default), `exception` (throws on success), `exceptionOrNull`, `stackTraceOrNull`.
 
-Transform: `map`, `flatMap`, `mapException`, `resolve(onSuccess, onError)`, `when(onSuccess, onError)`, `recover`, `recoverWith`, `doOnSuccess`, `doOnFailure`, `updateFailMessage(userMessage:, developerMessage:)`, `swap()`. Throws inside a transform become failures. `Result` is `Equatable`.
+Transform: `map`, `flatMap`, `mapException`, `resolve(onSuccess, onError)`, `when(onSuccess, onError)`, `recover`, `recoverWith`, `doOnSuccess`, `doOnFailure`, `updateFailMessage(userMessage:, developerMessage:)`, `swap()`. A throw inside a transform, `recover`, or `recoverWith` becomes a failure wrapping that throw in `originalException`, with its stack. `Result` is `Equatable`.
 
-Async: `runCatching(() async => Result.success(await x))` turns any throw into `Result.failure`. `Future<T>.toResult([mapException])` and `Stream<T>.toResult([mapException])` wrap plain values. `Future<Result<T>>` adds `mapResult`, `flatMapResult`, `mapResultException`, `onSuccess`, `onFailure`, `getOrElse`, `getOrElseAsync`, `recover`, `recoverWith`, `whenAsync`, `unwrap()`. `Stream<Result<T>>` adds the same plus `whereSuccess`, `whereFailure`, `successOnly`, `failureOnly`, `doOnSuccess`, `doOnFailure`, `getOrElseCompute`, `partition()`, `collect()`, `collectSuccesses()`, `collectFailures()`.
+Async: `runCatching(() async => Result.success(await x))` turns any throw into `Result.failure`. `Future<T>.toResult([mapException])` and `Stream<T>.toResult([mapException])` wrap plain values; a stream error becomes a failure event and the stream goes on. `Future<Result<T>>` adds `mapResult`, `flatMapResult`, `mapResultException`, `onSuccess`, `onFailure`, `getOrElse`, `getOrElseAsync`, `recover`, `recoverWith`, `whenAsync`, `unwrap()`. `Stream<Result<T>>` adds the same plus `whereSuccess`, `whereFailure`, `successOnly`, `failureOnly`, `doOnSuccess`, `doOnFailure`, `getOrElseCompute`, `partition()` (listen to both streams at once; the source is cancelled when both have no listener), `collect()`, `collectSuccesses()`, `collectFailures()`.
 
 ```dart
 // repo and its user type are your own.
@@ -39,16 +39,17 @@ const CommonException({required Object type, String? userMessage, String? develo
 | `ExternalErrorType`     | `thirdParty`, `serviceUnavailable`                                              |
 | `BusinessErrorType`     | `businessRule`, `notFound`, `conflict`, `deprecated`                            |
 
-Members: `message` (user, then developer, then generic), `copyWith`, `mapMessage`, `mapUserMessage`, `mapDeveloperMessage`, `toJsonRpcError()`, `toFailure()` / `toWarning()` / `toInformation()` (return `UserFeedback`). There is no `category` field. Subclasses `DataLayerException`, `DomainLayerException`, `TodoException<T>` override `copyWith` to keep their type.
+Members: `message` (user, then developer, then generic), `copyWith`, `mapMessage`, `mapUserMessage`, `mapDeveloperMessage`, `toJsonRpcError()`, `toFailure()` / `toWarning()` / `toInformation()` (return `UserFeedback`). There is no `category` field. `copyWith(originalException:)` takes an `Object?`. Subclasses `DataLayerException`, `DomainLayerException`, `TodoException<T>`, and every `NetworkException` class override `copyWith` to keep their type (a `NetworkException` copy keeps `statusCode`, `response`, `requestOptions`, `errors`, `data`, `originalException`, and the `timeout` of the two timeout classes).
 
-Convert anything with `Object?.toException({type, userMessage, developerMessage, stackTrace})`: passes `CommonException` through, maps `DioException` to the `NetworkException` subtype for its status code, and classifies `FormatException`, `TimeoutException`, `SocketException`, `FileSystemException`, `StateError`, `ArgumentError`, and friends onto the enums above. `Exception?.toCommonResultFailure({...})` returns `Result<Never>`.
+Convert anything with `Object?.toException({type, userMessage, developerMessage, stackTrace})`: passes `CommonException` through, maps `DioException` to the `NetworkException` subtype for its status code, and classifies `FormatException`, `TimeoutException`, `SocketException`, `WebSocketException` (`ConnectivityErrorType.socket`), `FileSystemException`, `StateError`, `ArgumentError`, and friends onto the enums above (other `IOException`s are `SystemErrorType.unknown`). Pass the caught stack as `stackTrace:`; the original error, `Error` objects included, stays in `originalException`. For a `DioException`, `userMessage` and `developerMessage` arguments win over the body; a String body or a non-String `message` goes to `developerMessage`, never `userMessage`. `Exception?.toCommonResultFailure({...})` returns `Result<Never>`.
 
 ## `NetworkException` and `NetworkErrorType`
 
 ```dart
 // Response and RequestOptions are from dio.
 const NetworkException({required Object type, required int statusCode, String? userMessage,
-    String? developerMessage, Response<dynamic>? response, RequestOptions? requestOptions,
+    String? developerMessage, Map<String, dynamic>? data, Object? originalException,
+    Response<dynamic>? response, RequestOptions? requestOptions,
     StackTrace? stackTrace, List<NetworkException>? errors});
 ```
 
@@ -106,6 +107,8 @@ Type enums: `JsonRpcApiErrorTypeEnum` (`INTERNAL_SERVER_ERROR`, `UNAUTHORIZED`, 
 
 `toJsonRpcError({userMessage?, developerMessage?})` picks the category from the exception subclass, then from the `type` interface, else `API_ERROR`; `code` is `type.name` for enums; `data` is forwarded.
 
+`JsonRpcError` also decodes a client-side spec error object: `JsonRpcError.fromJson({'code': -32601, 'message': 'Method not found'})` stores the int `code` as the String `'-32601'`, puts `message` in `developerMessage` (unless one is given), and falls back to `JsonRpcErrorCategory.UNKNOWN` for a missing or unknown `category`. `JsonRpcError.data` is `Object?`: the spec allows any JSON value, so a string, number, or list is kept as sent; a decoded map or list is an unmodifiable deep copy, so items never share a mutable value. Code that needs a map should use `data` when it is a `Map<String, dynamic>` and otherwise wrap it as `{'value': data}`. The service of `dart_falconnect` uses two `UNKNOWN` codes for failures it synthesizes: `JsonRpcError.noResponseCode` (`'NO_RESPONSE'`) and `JsonRpcError.undecodableResponseCode` (`'UNDECODABLE_RESPONSE'`).
+
 ```dart
 throw JsonRpcInvalidRequestDomainLayerException(
   type: JsonRpcRequestErrorTypeEnum.INVALID_VALUE,
@@ -113,7 +116,7 @@ throw JsonRpcInvalidRequestDomainLayerException(
   data: {'field': 'amount'},
 );
 // at the API boundary:
-JsonRpcErrorResponse.single(jsonrpc: '2.0', id: request.id!, error: e.toJsonRpcError());
+JsonRpcErrorResponse.single(jsonrpc: '2.0', id: request.id, error: e.toJsonRpcError());   // id is Object?: int or String, null if unreadable
 ```
 
 ## `Either` and `Pair` extras

@@ -26,7 +26,7 @@ class SecureStorage {
   Future<void> delete({required String key});
   Future<void> deleteAll();
 
-  Future<void> saveMultiple(Map<String, String> data);            // rolls back all keys on partial failure
+  Future<void> saveMultiple(Map<String, String> data);            // restores prior values when a write fails
   Future<Map<String, String>> loadMultiple(List<String> keys);    // omits keys that fail to load, does not throw
   Future<String> update(String key, {required String Function(String? current) updater});
 }
@@ -50,15 +50,16 @@ await SecureStorage.instance.deleteAll(); // e.g. on logout
 
 ```dart
 class StorageException implements Exception {
-  const StorageException(String message, {String? key, Object? originalError});
+  const StorageException(String message, {String? key, Object? originalError, List<Object> rollbackErrors = const []});
   String get message;
   String? get key;
   Object? get originalError;
+  List<Object> get rollbackErrors; // restore failures after a failed saveMultiple; empty otherwise
 }
 ```
 
 ## Gotchas
 
 - `loadSafe` swallows every error and returns `defaultData`; it never throws `StorageException`. Use `load` when you need to distinguish "not found" from "storage read failed".
-- `saveMultiple` rolls back by deleting the keys it already wrote if a later key fails — it does not restore their previous values, only removes the partial write.
+- `saveMultiple` reads every key first; an unreadable entry counts as absent, so the batch overwrites it and a rollback deletes it. When a write fails it restores each key it attempted, including the one whose write threw, to its prior value, deletes keys that were absent, and rethrows the original `StorageException`. If a restore step also fails it throws `StorageException('saveMultiple rolled back partially')` with `originalError` set and `rollbackErrors` listing the failed restores; the storage may then hold a mix of old and new values.
 - `SecureStorage.testing` is for tests only; production code always uses `SecureStorage.instance`.
