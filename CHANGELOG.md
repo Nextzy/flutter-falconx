@@ -1,5 +1,37 @@
 # Changelog
 
+## 6.0.0 — 2026-12-01
+
+### Breaking
+
+- Every `dart-falconx` dependency moves to 3.0.0. Its breaking changes reach your app through the re-exports: the cache keys on cookies, the access token goes only to the base host and `AuthConfig.allowedHosts`, `isUseToken` is `bool?`, `Result.map` and its siblings wrap a thrown callback error, the socket client is rewritten, and `retryWithBackoff`, `guard`, the `Future.delayed` extension and `Stream.combineLatest` are removed. Read the dart-falconx 3.0.0 changelog before you upgrade.
+- `BehaviorBloc`, `PublishBloc` and `ReplayBloc` are removed. Their `stream` never emitted, so `BlocBuilder` over them never rebuilt. Extend `FalconBloc` and apply `rxdart` operators to `bloc.stream` if you need subject behavior.
+- `PopListener` is now `void Function(S state, bool didPop, Object? result)`, and `buildWithBloc(onPop:)` runs on every pop, not only on a blocked one. Before, `onPop` without `canPop` never ran. To keep the 5.x behavior, write `(state, didPop, result) { if (didPop) return; ... }`. Focus still clears only when the pop is blocked.
+- The stream extension `listen(onData:, onError:)` on `Stream<WidgetDataState>` is renamed `listenState`. The old name could never be called as `stream.listen(onData: ...)`, because `Stream.listen` always wins. `onError` now receives the state's `feedback` (a `Failure`) instead of `Exception(data)`.
+- `DevicePlatform` gains `fuchsia`, and `PlatformChecker.platform` returns it on native Fuchsia, where it used to return `web`. An exhaustive `switch` over `DevicePlatform` needs the new case. `PlatformChecker.platform` never returns `DevicePlatform.web` now; the value stays so existing switches compile.
+- `DeviceIdGenerator` hashes only inputs that survive an OS update, a device rename and travel; it no longer hashes the time zone, OS versions or user-editable names. An id already cached on the device does not change, but an id generated after the cache is lost, or on a fresh install, differs from what 5.x would have produced.
+
+### Added
+
+- `clearData` and `clearId` on `WidgetDataState.toState`, every `to*` transition and `copyWith`, and on the `Emitter` helpers (`emit.success(...)` and the rest); `clearData` on the `NullableContentState` helpers; `clearData` and `clearFailure` on `ValidateState.copyWith`. Passing `null` still keeps the old value, as in 5.x; use a flag to clear.
+- `StorageException.rollbackErrors` lists every restore that failed while `saveMultiple` rolled back.
+- `PlatformChecker.debugUserAgentOverride`, a `@visibleForTesting` seam that sets the user agent and makes the browser getters behave as on the web.
+
+### Behavior changes
+
+- `ValidatorCubit.isValid` is false while a server error set by `emitErrorMessage` is showing, so a form with an optional field no longer submits past it. `emitErrorMessage` keeps the entered data instead of clearing it.
+- `NullableContentState.data = null` clears the data. Before, it kept the old value.
+- `Emitter.saveInitial` emits with `build: false`, like the other `save*` helpers.
+- `emit.callResultStream` and `emit.callResultFuture` call `onFailure` when the `Result` fails, and also when the source stream or future throws; the error arrives as a `Failure`. Before, both went to `FlutterError.reportError`. `callEitherStream`, `callEitherFuture` and `callStream` still report non-`Failure` errors there.
+- `toEitherException` and `toEitherFailure` keep a `CommonException` that an interceptor put in `DioException.error`, keep the connectivity type of a request that got no response, and otherwise map by HTTP status. A 404 now gives `NetworkNotFoundException` instead of an unknown exception.
+- `FullWidgetStatesNotifier.disabled` and `state = FullWidgetState.disabled` add or remove only `disabled`; the other states stay.
+- `ConnectivityInterceptor` and `InternetConnectionBloc.isConnectedInternet` treat the device as offline only when the result is `[none]` or empty. Bluetooth, satellite, USB tethering and `other` count as online. `InternetConnectionBloc` ignores events after `close()` instead of throwing.
+- `EitherStreamFetcherList` closes the fetcher that a fetch of another type replaces under the same key.
+- `SecureStorage.saveMultiple` restores each overwritten value when a write fails, including the key whose write threw, and deletes only keys that did not exist; before, it deleted the old values too. It also overwrites an entry it cannot read instead of failing the batch.
+- `ImageCompressTool` gives every output its own file path, so concurrent `batchCompressFiles` results no longer overwrite each other. On Android, iOS and macOS, `compressFile` uses the file-based compressor only when the `XFile` path exists as a file; a name-only path is compressed from its bytes, without the Android `OutOfMemoryError` retry. The Dart engine on Windows and Linux sizes with integer math, so the resized image is never under `minWidth` x `minHeight`; it can differ by one pixel from the native engines.
+- `PlatformChecker`: `isChromiumWeb` is true for Chromium-based browsers (it was inverted); `isChromeWeb` is false for Edge, Opera and Samsung Internet; `isLinuxOnWeb` is false on Android; `isInAppBrowser` matches Instagram, Facebook, KakaoTalk, WhatsApp and LINE regardless of case; `isBraveWeb` checks `navigator.brave`; `isChromeOS` reads Android's `org.chromium.arc` system feature instead of guessing from the package name.
+- `Log` no longer prints a `Null:` prefix when you pass no tag and no error. `printInfo`, `printError`, `printSuccess`, `Log.title` and `Log.success` print strings as they are and maps and lists as indented JSON; before, every message was printed as a quoted JSON string.
+
 ## 5.1.0 — 2026-12-01
 
 ### Changed
