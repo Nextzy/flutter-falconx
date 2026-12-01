@@ -85,18 +85,18 @@ packages:
     dependency: transitive
     description:
       name: bloc
-      sha256: e03b235924e4f509c27b5d6b2f949200e0a91149a9818b4f65eeb56662b75413
+      sha256: c3e0f19010c7a337d789b17993863563e6847f17871bcd0b96232cded59d675c
       url: "https://pub.dev"
     source: hosted
-    version: "9.2.1"
+    version: "9.2.2"
   bloc_concurrency:
     dependency: transitive
     description:
       name: bloc_concurrency
-      sha256: "86b7b17a0a78f77fca0d7c030632b59b593b22acea2d96972588f40d4ef53a94"
+      sha256: "31bec79fb7fb1231dd78bb2aa7b482a7567968c1d10015d7b11537c4e63160f2"
       url: "https://pub.dev"
     source: hosted
-    version: "0.3.0"
+    version: "0.3.1"
   boolean_selector:
     dependency: transitive
     description:
@@ -141,10 +141,10 @@ packages:
     dependency: transitive
     description:
       name: cli_util
-      sha256: da2a2b22f919995eb427edab07725e2be0b1281ef26770f6ce3a213355565262
+      sha256: d074d976edc0137e8730a064b22c8e5ea25c7ef7dde32bd94ab736934fb815f5
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.1"
+    version: "0.6.2"
   clock:
     dependency: transitive
     description:
@@ -229,29 +229,29 @@ packages:
     dependency: transitive
     description:
       path: dart_falconnect
-      ref: "2.5.0"
-      resolved-ref: "43e80a149599d9afb28934e4d42de2a1b4f8427f"
+      ref: "2.5.1"
+      resolved-ref: "7d2716920cd9653c2a2d3a08f0c28d15619e9120"
       url: "https://github.com/Nextzy/dart-falconx"
     source: git
-    version: "2.5.0"
+    version: "2.5.1"
   dart_falmodel:
     dependency: transitive
     description:
       path: dart_falmodel
-      ref: "2.5.0"
-      resolved-ref: "43e80a149599d9afb28934e4d42de2a1b4f8427f"
+      ref: "2.5.1"
+      resolved-ref: "7d2716920cd9653c2a2d3a08f0c28d15619e9120"
       url: "https://github.com/Nextzy/dart-falconx"
     source: git
-    version: "2.5.0"
+    version: "2.5.1"
   dart_faltool:
     dependency: transitive
     description:
       path: dart_faltool
-      ref: "2.5.0"
-      resolved-ref: "43e80a149599d9afb28934e4d42de2a1b4f8427f"
+      ref: "2.5.1"
+      resolved-ref: "7d2716920cd9653c2a2d3a08f0c28d15619e9120"
       url: "https://github.com/Nextzy/dart-falconx"
     source: git
-    version: "2.5.0"
+    version: "2.5.1"
   dartx:
     dependency: transitive
     description:
@@ -304,10 +304,10 @@ packages:
     dependency: transitive
     description:
       name: dio_cache_interceptor
-      sha256: "9472f9f3dcaa384ae68e60606c1d04e6314dea5eab39f18d94ff9b0a300dbbe4"
+      sha256: "7582bfc18170401b031deaee65f60ab7d6719aee03c281e9a0a95696ffba9687"
       url: "https://pub.dev"
     source: hosted
-    version: "4.0.7"
+    version: "4.1.0"
   dio_web_adapter:
     dependency: transitive
     description:
@@ -381,10 +381,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_bloc
-      sha256: cf51747952201a455a1c840f8171d273be009b932c75093020f9af64f2123e38
+      sha256: "340acf8bb63ac20b452b7f90c228d6136d112d1d0ede934055d24b90fc2a8511"
       url: "https://pub.dev"
     source: hosted
-    version: "9.1.1"
+    version: "9.1.2"
   flutter_image_compress:
     dependency: transitive
     description:
@@ -445,10 +445,10 @@ packages:
     dependency: transitive
     description:
       name: flutter_local_notifications
-      sha256: "7d37d69ded3028af4f22531a0097a3baa478a384dff2e23e873707c93df3b704"
+      sha256: "2b7579556c117b535ef83835798a7f3c4003dc892a888a4a99f2107bca7b6675"
       url: "https://pub.dev"
     source: hosted
-    version: "23.0.3"
+    version: "23.0.4"
   flutter_local_notifications_linux:
     dependency: transitive
     description:
@@ -612,10 +612,10 @@ packages:
     dependency: transitive
     description:
       name: http_cache_core
-      sha256: d6de4ca6680e70f4eacd79e073d6a73734eb1da86305409e495adfabf404eddf
+      sha256: c5cc07bf83ea9447943961dac59d799e7382e3f6936207fa83a6425a8b67cb12
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.4"
+    version: "1.2.0"
   http_parser:
     dependency: transitive
     description:
@@ -756,10 +756,10 @@ packages:
     dependency: transitive
     description:
       name: material_ui
-      sha256: a6b19012df437a356cbc01f8ea22a105e07194c47c9a6009da0032a0ce35c4ab
+      sha256: "222670e8b0340f8dd873b21e7a5fcc7fd1872402faa3b21848cd6d96366a3c88"
       url: "https://pub.dev"
     source: hosted
-    version: "1.11.1"
+    version: "1.12.0"
   melos:
     dependency: "direct dev"
     description:

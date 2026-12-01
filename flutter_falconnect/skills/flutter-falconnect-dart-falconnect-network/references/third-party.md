@@ -15,4 +15,4 @@ This package's barrel brings every row below into scope. Do not import them sepa
 
 ## Not re-exported
 
-Add these to your own pubspec when needed: `universal_io` (use instead of `dart:io`), `ansicolor`, and the dev tools `build_runner`, `freezed`, `json_serializable`, `retrofit_generator`.
+Add these to your own pubspec when needed: `universal_io` (use instead of `dart:io` in web-bound code), `ansicolor`, and the dev tools `build_runner`, `freezed`, `json_serializable`, `retrofit_generator`.

@@ -1,6 +1,3 @@
-// Ignore because is not necessary
-// ignore_for_file: deprecated_member_use_from_same_package
-
 import 'package:flutter_falconx/src/src.dart';
 
 typedef ValidateWidgetBuilder<DATA> = Widget Function(
@@ -38,18 +35,6 @@ abstract class ValidatorCubit<DATA> extends Cubit<ValidateState<DATA?>> {
         failure: Failure(message: userMessage, level: level),
       ),
     );
-  }
-
-  // Steers callers to validate/emitError; not a scheduled removal.
-  // remove_deprecations_in_breaking_versions flags this only in an X.0.0
-  // version; add `// ignore: remove_deprecations_in_breaking_versions` then.
-  // ignore: remove_deprecations_in_breaking_versions
-  @Deprecated('Please use [validate] or [emitError]')
-  @protected
-  @visibleForTesting
-  @override
-  void emit(ValidateState<DATA?> state) {
-    super.emit(state);
   }
 }
 

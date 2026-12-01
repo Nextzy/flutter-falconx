@@ -1,6 +1,6 @@
 name: flutter_faltool
 description: A tools library for Flutter.
-version: 5.0.0
+version: 5.1.0
 publish_to: none
 
 environment:
@@ -14,7 +14,7 @@ dependencies:
   dart_faltool:
     git:
       url: https://github.com/Nextzy/dart-falconx
-      ref: 2.5.0
+      ref: 2.5.1
       path: dart_faltool
   device_info_plus: ^13.3.0
   flutter:

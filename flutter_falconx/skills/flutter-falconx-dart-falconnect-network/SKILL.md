@@ -29,7 +29,7 @@ Answers "does dart_falconnect already provide this?" here and routes "how do I c
 
 - Before adding a pub dependency or writing a helper, scan the map above and `references/third-party.md`.
 - When this package's barrel is imported, do not also import `dio`, `retrofit`, or any other library it re-exports; the symbols are already in scope.
-- Never `import 'dart:io'`; the package compiles to web. Use `package:universal_io/io.dart`, added to your own pubspec (it is not re-exported).
+- In code that must compile to web, never `import 'dart:io'`; use `package:universal_io/io.dart`, added to your own pubspec (it is not re-exported). Flutter apps: `PlatformChecker`, `XFile`.
 - Never build an `IOHttpClientAdapter` or `BrowserHttpClientAdapter` yourself for a connection limit, idle timeout, proxy, certificate pins, or `withCredentials`: set `ioAdapter` and `webAdapter`, which compile on every platform.
 - Prefer Retrofit + Dio for REST. Use `BaseHttpClient` methods only for one-off converter-based calls.
 
