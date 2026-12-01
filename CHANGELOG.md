@@ -1,5 +1,12 @@
 # Changelog
 
+## 5.1.0 — 2026-12-01
+
+### Changed
+
+- `ValidatorCubit.emit` is no longer `@Deprecated`. Subclasses should still change state through `validate`, `clear`, or `emitErrorMessage`, because a direct `emit` skips `onValidate`. If your app uses `very_good_analysis` and silenced the old warning with `// ignore: deprecated_member_use` on an `emit` call, remove that comment, or `unnecessary_ignore` fails `flutter analyze`.
+- Every `dart-falconx` dependency moves to 2.5.1, which upgrades `dio_cache_interceptor` to 4.1.0. No public API changed.
+
 ## 5.0.0 — 2026-11-23
 
 ### Breaking
