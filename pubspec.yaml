@@ -109,9 +109,11 @@ melos:
         concurrency: 5
 
     upgrade:
-      description: Upgrade the current package's dependencies to latest versions.
+      description: >-
+        Upgrade every workspace member's dependencies within their constraints
+        and raise each lower bound to the resolved version.
       exec:
-        command: flutter pub upgrade
+        command: flutter pub upgrade --tighten
         concurrency: 5
 
     outdated:
