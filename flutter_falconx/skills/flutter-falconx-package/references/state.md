@@ -254,7 +254,7 @@ on<LoadProfile>((event, emit) => emit.callResultFuture(
 
 ## Gotchas
 
-- `ValidatorCubit.emit` is `@Deprecated`; call `validate(...)`, `clear()`, or `emitErrorMessage(...)` instead of emitting a `ValidateState` directly.
+- Change a `ValidatorCubit`'s state through `validate(...)`, `clear()`, or `emitErrorMessage(...)`; a direct `emit` skips `onValidate`, so `state.failure` can disagree with `isValid`.
 - `WillPopListener` and the `onWillPop` parameter were removed in 4.0.0; pass `canPop`/`onPop` to `buildWithBloc`.
 - `BehaviorBloc`/`PublishBloc`/`ReplayBloc` only change which `rxdart` subject backs `stream`; they do not publish into that subject automatically — `emit` still drives it through the normal `Bloc` machinery.
 - `Emitter.saveInitial` does not pass `build: false`, unlike the other `save*` extensions, so its state still rebuilds listeners.
