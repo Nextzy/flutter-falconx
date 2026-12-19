@@ -20,7 +20,8 @@ final class CompressedImage {
 
   int get compressedSize => bytes.length;
 
-  /// Size saved as a percent of [originalSize]; 0 when it is 0.
+  /// Size saved as a percent of [originalSize]; 0 when it is 0, negative when
+  /// the output is larger than the input.
   double get reductionPercentage => originalSize == 0
       ? 0
       : (originalSize - compressedSize) / originalSize * 100;
