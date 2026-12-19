@@ -10,6 +10,8 @@
 ### AI ###
 # AI agent artifacts and private docs: kept in the private flutter-falconx-workspace repository, never pushed here
 .claude/
+# install state of `dart run skills@ get`; the skills it tracks live under the ignored .claude/
+.config/dart_skills/
 CLAUDE.md
 CLAUDE.local.md
 .claude.local.md
