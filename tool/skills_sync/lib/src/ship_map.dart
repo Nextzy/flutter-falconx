@@ -12,6 +12,7 @@ const Map<String, List<String>> shipMap = {
   'flutter_falmodel': ['dart_falmodel'],
   'flutter_faltool': ['dart_faltool'],
   'flutter_falstore': [],
+  'flutter_falimage': [],
 };
 
 final _packageExport = RegExp(

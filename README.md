@@ -4,13 +4,14 @@ Flutter packages for BLoC state management, network requests, view state, secure
 
 ## Packages
 
-- `flutter_falconx`: umbrella package. It re-exports the four packages below, so one import covers them all.
+- `flutter_falconx`: umbrella package. It re-exports `flutter_falconnect`, `flutter_falmodel`, `flutter_falstore`, and `flutter_faltool`, so one import covers them all. It does not include `flutter_falimage`.
 - `flutter_falconnect`: Dio, Retrofit, and WebSocket engine, connectivity handling, and stream fetchers.
 - `flutter_falmodel`: `WidgetDataState<T>` and its extensions.
 - `flutter_falstore`: `SecureStorage` over `flutter_secure_storage`.
-- `flutter_faltool`: `PlatformChecker`, `DeviceIdGenerator`, `ImageCompressTool`, logging, and re-exported plugins.
+- `flutter_faltool`: `PlatformChecker`, `DeviceIdGenerator`, logging, and re-exported plugins.
+- `flutter_falimage`: `ImageCompressTool`, image compression and format conversion on every platform. The umbrella does not include it; list it yourself.
 
-Each package depends only on the packages below it, so you can list any of them on its own. `flutter_falconnect`, `flutter_falmodel`, and `flutter_falstore` do not re-export their siblings: list and import every package you use, or depend on `flutter_falconx` alone.
+Each package depends only on the packages below it, so you can list any of them on its own. `flutter_falconnect`, `flutter_falmodel`, `flutter_falstore`, and `flutter_falimage` do not re-export their siblings: list and import every package you use, or depend on `flutter_falconx` alone (plus `flutter_falimage` for image compression).
 
 ## Add a dependency
 
@@ -18,7 +19,7 @@ The packages are not on pub.dev. Add them as git dependencies in `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  flutter_falconx:                   # or only flutter_falconnect / flutter_falmodel / flutter_falstore / flutter_faltool
+  flutter_falconx:                   # or only flutter_falconnect / flutter_falmodel / flutter_falstore / flutter_faltool / flutter_falimage
     git:
       url: https://github.com/Nextzy/flutter-falconx
       ref: <version>                 # the release tag you want
@@ -59,5 +60,6 @@ If you copied `flutter-falconx-package` into `.claude/skills/` by hand and your 
 | `flutter_falmodel`    | `flutter-falmodel-state`, `flutter-falmodel-dart-falmodel-models` |
 | `flutter_falstore`    | `flutter-falstore-storage` |
 | `flutter_faltool`     | `flutter-faltool-utils`, `flutter-faltool-dart-faltool-utils` |
+| `flutter_falimage`    | `flutter-falimage-compress` |
 
-The `flutter_falconx` skills include generated copies of the other four skills and of the three `dart_fal*` skills, because the CLI does not follow transitive dependencies. The `dart_fal*` skills come from dart-falconx at the version each package pins.
+The `flutter_falconx` skills include generated copies of the skills of the four packages it re-exports and of the three `dart_fal*` skills, because the CLI does not follow transitive dependencies. The `dart_fal*` skills come from dart-falconx at the version each package pins.

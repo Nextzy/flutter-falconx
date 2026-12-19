@@ -20,7 +20,7 @@ Answers "does flutter_falconnect already provide this?" here and routes "how do 
 
 - Before adding a pub dependency or writing a connectivity check, scan the map above and `references/third-party.md`.
 - When this package's barrel is imported, do not also import `connectivity_plus` or any library `dart_falconnect` re-exports; the symbols are already in scope.
-- Never `import 'dart:io'` in shared code; this package targets web. Use `PlatformChecker` from `flutter_faltool`, `XFile`, or `package:universal_io/io.dart` added to your own pubspec.
+- Never `import 'dart:io'` in shared code; this package targets web. Use `PlatformChecker` from `flutter_faltool`, `XFile` from `cross_file`, or `package:universal_io/io.dart`, each added to your own pubspec.
 
 ## Gotchas
 

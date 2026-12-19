@@ -1,6 +1,6 @@
 import 'dart:typed_data';
 
-import 'package:flutter_faltool/tools/image_compress.dart';
+import 'package:flutter_falimage/tools/image_compress.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 
 /// Stand-in for a `minWidth` / `minHeight` of 0 (or less).
@@ -40,9 +40,10 @@ class NativeImageCompressEngine implements ImageCompressEngine {
 
   /// Compresses the file at [path] without loading it into Dart memory.
   ///
-  /// Uses `FlutterImageCompress.compressWithFile`. [numberOfRetries] is
-  /// Android only: after an `OutOfMemoryError` the plugin decodes again with
-  /// a doubled sample size, at most [numberOfRetries] times. Throws
+  /// Uses `FlutterImageCompress.compressWithFile`. On Android, after an
+  /// `OutOfMemoryError` the plugin decodes again with a doubled sample size,
+  /// at most [numberOfRetries] times; the Android and iOS plugin rejects a
+  /// value below 1. Throws
   /// [ImageCompressException] when the plugin returns no bytes. Not for web:
   /// the web plugin throws `UnimplementedError` for file paths.
   Future<Uint8List> compressPath({

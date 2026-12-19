@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter_faltool/flutter_faltool.dart';
+import 'package:flutter_falimage/flutter_falimage.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,8 +82,8 @@ void main() {
       'ImageCompressProfile.original reaches the platform as no-resize',
       () async {
         debugDefaultTargetPlatformOverride = TargetPlatform.android;
-        await ImageCompressTool.compressBytes(
-          bytes: Uint8List.fromList([1, 2, 3]),
+        await ImageCompressTool.compress(
+          ImageInput.bytes(Uint8List.fromList([1, 2, 3])),
           profile: ImageCompressProfile.original,
         );
 

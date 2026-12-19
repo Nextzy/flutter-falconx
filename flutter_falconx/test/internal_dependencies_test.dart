@@ -14,6 +14,7 @@ const _repositoryUrl = 'https://github.com/Nextzy/flutter-falconx';
 const _packages = [
   'flutter_falconnect',
   'flutter_falconx',
+  'flutter_falimage',
   'flutter_falmodel',
   'flutter_falstore',
   'flutter_faltool',
@@ -28,9 +29,20 @@ const _allowedSiblings = {
     'flutter_faltool',
   },
   'flutter_falconnect': {'flutter_falmodel', 'flutter_faltool'},
+  'flutter_falimage': <String>{},
   'flutter_falmodel': {'flutter_faltool'},
   'flutter_falstore': {'flutter_faltool'},
   'flutter_faltool': <String>{},
+};
+
+/// Packages that moved to `flutter_falimage` with `ImageCompressTool`; no
+/// other package may list them again.
+const _imageCompressDependencies = {
+  'cross_file',
+  'share_plus',
+  'flutter_image_compress',
+  'image',
+  'path',
 };
 
 Map<dynamic, dynamic> _pubspec(String path) =>
@@ -83,6 +95,21 @@ void main() {
         });
       }
 
+      test(
+        'does not list a dependency that only flutter_falimage needs',
+        () {
+          expect(
+            _dependencies(package).keys
+                .toSet()
+                .intersection(_imageCompressDependencies),
+            isEmpty,
+          );
+        },
+        skip: package == 'flutter_falimage'
+            ? 'flutter_falimage owns these dependencies'
+            : null,
+      );
+
       test('has no lib/lib.dart and does not export src/ from its barrel', () {
         expect(File('../$package/lib/lib.dart').existsSync(), isFalse);
         final barrel = File('../$package/lib/$package.dart').readAsStringSync();
@@ -93,6 +120,9 @@ void main() {
 
       final isUmbrella = package == 'flutter_falconx';
       final otherPackages = _packages.where((p) => p != package);
+      final umbrellaSiblings = otherPackages.where(
+        (p) => p != 'flutter_falimage',
+      );
 
       test(
         'non-umbrella barrel does not re-export a sibling package',
@@ -110,16 +140,17 @@ void main() {
           }
         },
         skip: isUmbrella
-            ? 'the umbrella barrel exports all four siblings by design'
+            ? 'the umbrella barrel exports its siblings by design'
             : null,
       );
 
       test(
-        'umbrella barrel exports all four sibling packages',
+        'umbrella barrel exports all four sibling packages except '
+        'flutter_falimage',
         () {
           final barrel = File('../$package/lib/$package.dart')
               .readAsStringSync();
-          for (final other in otherPackages) {
+          for (final other in umbrellaSiblings) {
             expect(
               barrel,
               contains("export 'package:$other/$other.dart'"),
@@ -130,6 +161,22 @@ void main() {
         skip: isUmbrella
             ? null
             : 'only the umbrella barrel exports all siblings',
+      );
+
+      test(
+        'umbrella leaves flutter_falimage out of its barrel and pubspec',
+        () {
+          final barrel = File('../$package/lib/$package.dart')
+              .readAsStringSync();
+          expect(barrel, isNot(contains('package:flutter_falimage/')));
+          expect(
+            _dependencies(package).keys,
+            isNot(contains('flutter_falimage')),
+          );
+        },
+        skip: isUmbrella
+            ? null
+            : 'only the umbrella barrel leaves flutter_falimage out',
       );
     });
   }
