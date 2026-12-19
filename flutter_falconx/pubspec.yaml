@@ -1,46 +1,46 @@
 name: flutter_falconx
 description: A FalconX package project.
-version: 6.0.0
+version: 6.0.1
 publish_to: none
 
 environment:
-  sdk: ">=3.13.0 <4.0.0"
+  sdk: ">=3.14.0 <4.0.0"
 
 resolution: workspace
 
 dependencies:
   app_links: ^7.2.2
-  bloc_concurrency: ^0.3.1
+  bloc_concurrency: ^0.3.2
   flutter:
     sdk: flutter
-  flutter_bloc: ^9.1.2
+  flutter_bloc: ^9.1.4
   flutter_falconnect:
     git:
       url: https://github.com/Nextzy/flutter-falconx
-      ref: 6.0.0
+      ref: 6.0.1
       path: flutter_falconnect
   flutter_falmodel:
     git:
       url: https://github.com/Nextzy/flutter-falconx
-      ref: 6.0.0
+      ref: 6.0.1
       path: flutter_falmodel
   flutter_falstore:
     git:
       url: https://github.com/Nextzy/flutter-falconx
-      ref: 6.0.0
+      ref: 6.0.1
       path: flutter_falstore
   flutter_faltool:
     git:
       url: https://github.com/Nextzy/flutter-falconx
-      ref: 6.0.0
+      ref: 6.0.1
       path: flutter_faltool
-  flutter_local_notifications: ^23.0.4
-  material_ui: ^1.12.0
-  provider: ^6.1.5+1
+  flutter_local_notifications: ^23.2.0
+  material_ui: ^1.14.0
+  provider: ^6.1.6
 
 dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
   yaml: ^3.1.4

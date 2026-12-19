@@ -1,10 +1,10 @@
 name: flutter_falconx_core
 description: A flutter falcon package.
-version: 6.0.0
+version: 6.0.1
 
 environment:
   flutter: ">=3.47.0"
-  sdk: ">=3.13.0 <4.0.0"
+  sdk: ">=3.14.0 <4.0.0"
 
 workspace:
   - flutter_falconx
@@ -14,7 +14,7 @@ workspace:
   - flutter_faltool
 
 dev_dependencies:
-  melos: ^8.10.1
+  melos: ^8.11.1
 
 melos:
   scripts:
