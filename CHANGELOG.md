@@ -1,5 +1,26 @@
 # Changelog
 
+## 7.0.0 — 2026-12-19
+
+### Breaking
+
+- Image compression moves out of `flutter_faltool` into a new package, `flutter_falimage`. The umbrella `flutter_falconx` does not depend on it or export it, so an app that compresses images adds it to `pubspec.yaml` (git dependency, `ref: 7.0.0`, `path: flutter_falimage`) and imports `package:flutter_falimage/flutter_falimage.dart`.
+- `ImageCompressTool` takes bytes or a file path instead of an `XFile`, and returns the compressed bytes instead of a file:
+  - `compressFile(file: x)` becomes `compress(ImageInput.bytes(await x.readAsBytes()))`, or `compress(ImageInput.path(path))` on a platform with a file system. It returns a `CompressedImage` with `bytes`, `format`, `mimeType`, `extension`, `originalSize`, `compressedSize`, and `reductionPercentage`.
+  - `compressBytes(bytes: b)` becomes `compress(ImageInput.bytes(b))`.
+  - `batchCompressFiles(files: xs)` becomes `compressAll(inputs)`, which returns a `List<CompressedImage?>` in input order (null where an input failed) instead of a `Map` keyed by path.
+  - `compressAndSaveFile`, `getCompressionResult`, `estimateCompressedSize`, and `CompressionResult` are removed. To save a result, write `result.bytes` yourself; the size figures are on `CompressedImage`.
+  - The `customConfig:` parameter is now `config:`.
+- `flutter_faltool`, and so `flutter_falconx`, no longer export `share_plus` or `cross_file`. An app that uses `SharePlus` or `XFile` adds `share_plus` or `cross_file` to its own `pubspec.yaml`.
+
+### Changed
+
+- With these exports gone, an app on `flutter_falconx` alone can resolve `cross_file` 0.4, which `desktop_drop` 0.9 requires. `flutter_falimage` still resolves `cross_file` 0.3 until `flutter_image_compress` supports 0.4.
+- With `format:` omitted, `ImageCompressTool` picks the output format from the input's leading bytes, and uses jpeg when the format is unknown or the platform cannot encode it. `CompressedImage.format` reports the format of the bytes actually produced.
+- `ImageCompressTool` rejects an empty input, an engine that returns no bytes, a path that is not a regular file, `numberOfRetries` below 1, and `quality` outside 0..100.
+- `compressAll` runs at most `concurrency` compressions at a time and starts the next as soon as one ends.
+- The Dart engine on Windows and Linux reads a path input inside its worker isolate and outputs one frame, as the native engines do.
+
 ## 6.0.1 — 2026-12-19
 
 ### Breaking
