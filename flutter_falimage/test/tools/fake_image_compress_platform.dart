@@ -40,6 +40,9 @@ class FakeImageCompressPlatform extends FlutterImageCompressPlatform {
   /// What `compressWithFile` returns; the plugin API allows `null`.
   Uint8List? fileOutput = Uint8List.fromList([7, 7, 7]);
 
+  /// Thrown by every compress call when set.
+  Error? error;
+
   @override
   Future<Uint8List> compressWithList(
     Uint8List image, {
@@ -62,6 +65,8 @@ class FakeImageCompressPlatform extends FlutterImageCompressPlatform {
         keepExif: keepExif,
       ),
     );
+    final failure = error;
+    if (failure != null) throw failure;
     return output;
   }
 
@@ -90,6 +95,8 @@ class FakeImageCompressPlatform extends FlutterImageCompressPlatform {
         numberOfRetries: numberOfRetries,
       ),
     );
+    final failure = error;
+    if (failure != null) throw failure;
     return fileOutput;
   }
 

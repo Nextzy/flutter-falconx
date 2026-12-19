@@ -1,4 +1,6 @@
-import 'package:flutter_faltool/flutter_faltool.dart';
+import 'dart:typed_data';
+
+import 'package:flutter_falimage/flutter_falimage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
@@ -18,9 +20,42 @@ Uint8List _redJpegWithExifTag({int width = 200, int height = 200}) {
   return img.encodeJpg(image, quality: 95);
 }
 
+Uint8List _twoFrameGif() {
+  final first = img.Image(width: 20, height: 20)..frameDuration = 100;
+  img.fill(first, color: img.ColorRgb8(255, 0, 0));
+  final second = img.Image(width: 20, height: 20)..frameDuration = 100;
+  img.fill(second, color: img.ColorRgb8(0, 0, 255));
+  first.addFrame(second);
+  return img.encodeGif(first);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   const engine = DartImageCompressEngine();
+
+  test(
+    'an animated input becomes a single frame, as on the native engines',
+    () async {
+      final gif = _twoFrameGif();
+      expect(img.decodeGif(gif)!.numFrames, 2);
+
+      for (final format in [CompressFormat.webp, CompressFormat.png]) {
+        final out = await engine.compress(
+          bytes: gif,
+          config: const ImageCompressConfig(
+            minWidth: 0,
+            minHeight: 0,
+            quality: 80,
+          ),
+          format: format,
+        );
+        final decoded = format == CompressFormat.webp
+            ? img.decodeWebP(out)!
+            : img.decodePng(out)!;
+        expect(decoded.numFrames, 1, reason: format.name);
+      }
+    },
+  );
 
   test('resizes down to minWidth/minHeight and encodes JPEG', () async {
     final out = await engine.compress(

@@ -22,7 +22,7 @@ Answers "does flutter_falmodel already provide this?" here and routes "how do I 
 
 - Before writing a loading/success/fail state class, scan the map above.
 - The BLoCs, cubits, and builders that emit and render `WidgetDataState` are in `flutter_falconx`; the stream fetchers that produce it are in `flutter_falconnect`. This package holds only the state types.
-- Never `import 'dart:io'` in shared code; this package targets web. Use `PlatformChecker` from `flutter_faltool`, `XFile`, or `package:universal_io/io.dart` added to your own pubspec.
+- Never `import 'dart:io'` in shared code; this package targets web. Use `PlatformChecker` from `flutter_faltool`, `XFile` from `cross_file`, or `package:universal_io/io.dart`, each added to your own pubspec.
 
 ## Gotchas
 

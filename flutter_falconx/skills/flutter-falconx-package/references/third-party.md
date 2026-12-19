@@ -18,5 +18,4 @@ These are direct or transitive dependencies of a `flutter_fal*` package but are 
 | Package | Why you might import it | Brought in transitively by |
 |---|---|---|
 | `retrofit` | `@Path` (`flutter_falconx` hides Retrofit's `Path`); `@Headers`, `CacheControl`, and `Parser` (`dart_falconnect` hides all three) | dart_falconnect → flutter_falconnect |
-| `flutter_image_compress` | `FlutterImageCompress` and the rest of the plugin API; `CompressFormat` alone is re-exported by `flutter_faltool` | flutter_faltool (only `CompressFormat` exported) |
-| `ansicolor`, `image`, `path`, `web` | Only used internally by `flutter_faltool`; no public API needs them | flutter_faltool (never exported) |
+| `ansicolor`, `web` | Only used internally by `flutter_faltool`; no public API needs them | flutter_faltool (never exported) |

@@ -22,7 +22,7 @@ Answers "does flutter_falstore already provide this?" here and routes "how do I 
 
 - Before adding a pub dependency or writing a storage wrapper, scan the map above and `references/third-party.md`.
 - When this package's barrel is imported, do not also import `flutter_secure_storage`; its symbols are already in scope.
-- Never `import 'dart:io'` in shared code; this package targets web. Use `PlatformChecker` from `flutter_faltool`, `XFile`, or `package:universal_io/io.dart` added to your own pubspec.
+- Never `import 'dart:io'` in shared code; this package targets web. Use `PlatformChecker` from `flutter_faltool`, `XFile` from `cross_file`, or `package:universal_io/io.dart`, each added to your own pubspec.
 
 ## Gotchas
 

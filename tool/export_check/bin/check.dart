@@ -9,6 +9,7 @@ const _workspace = '../../flutter_falconx';
 const List<LibraryRef> _subjects = [
   (uri: 'package:flutter_falconx/flutter_falconx.dart', root: _workspace),
   (uri: 'package:flutter_falconnect/flutter_falconnect.dart', root: _workspace),
+  (uri: 'package:flutter_falimage/flutter_falimage.dart', root: _workspace),
   (uri: 'package:flutter_falmodel/flutter_falmodel.dart', root: _workspace),
   (uri: 'package:flutter_falstore/flutter_falstore.dart', root: _workspace),
   (uri: 'package:flutter_faltool/flutter_faltool.dart', root: _workspace),
