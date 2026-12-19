@@ -4,7 +4,7 @@ version: 6.0.0
 publish_to: none
 
 environment:
-  sdk: ">=3.13.0 <4.0.0"
+  sdk: ">=3.14.0 <4.0.0"
 
 resolution: workspace
 
@@ -14,7 +14,7 @@ dependencies:
   dart_faltool:
     git:
       url: https://github.com/Nextzy/dart-falconx
-      ref: 3.0.0
+      ref: 3.0.1
       path: dart_faltool
   device_info_plus: ^13.3.0
   flutter:
@@ -26,7 +26,7 @@ dependencies:
   leak_tracker: ^11.0.2
   package_info_plus: ^10.2.2
   path: ^1.9.1
-  path_provider: ^2.1.6
+  path_provider: ^2.1.7
   rate_limiter: ^1.1.1
   restart_app: ^1.10.2
   share_plus: ^13.3.1
@@ -41,4 +41,4 @@ dev_dependencies:
   flutter_web_plugins:
     sdk: flutter
   path_provider_platform_interface: ^2.1.3
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0

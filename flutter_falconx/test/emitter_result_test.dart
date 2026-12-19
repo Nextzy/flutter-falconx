@@ -34,7 +34,7 @@ class _ResultBloc extends Bloc<_Call, WidgetDataState<int?>> {
       switch (event) {
         case _Call.future:
           await emit.callResultFuture<int>(
-            call: Future.value(result),
+            call: Future.syncValue(result),
             onData: emit.call,
             onFailure: onFailure,
           );
