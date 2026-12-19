@@ -1,5 +1,17 @@
 # Changelog
 
+## 6.0.1 — 2026-12-19
+
+### Breaking
+
+- Every package requires Dart 3.14.0 or newer.
+- Every `dart-falconx` dependency moves to 3.0.1. `dart_faltool` now re-exports `hashlib` 4.2.4 (was 2.4.4): `pbkdf2` and `scrypt` require their work factor, `HashRegistry` and `BlockHashRegistry` are gone, most algorithm classes are `final`, and every `encoding` parameter takes a `Charset` (pass `Codecs.latin1` where you passed `latin1`). `String.hashSha256()` now hashes UTF-8, so non-ASCII input gives a new hash; to check a hash stored by an older version, compare it with `sha256.convert(s.codeUnits).hex()`. Read the dart-falconx 3.0.1 changelog before you upgrade.
+
+### Changed
+
+- Dependencies upgraded: `bloc_concurrency` 0.3.2, `flutter_bloc` 9.1.4, `flutter_local_notifications` 23.2.0, `material_ui` 1.14.0, `path_provider` 2.1.7, `provider` 6.1.6.
+- `cross_file` stays on 0.3.5+5, because `share_plus` 13.3.1 does not allow 0.4 yet. An app that needs `share_plus` from this package keeps `desktop_drop` on 0.8.x, since 0.9 requires `cross_file` 0.4.
+
 ## 6.0.0 — 2026-12-01
 
 ### Breaking
